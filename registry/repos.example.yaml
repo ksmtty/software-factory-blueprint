@@ -1,0 +1,37 @@
+# Example Repository Cloud Egress Classification Registry (ADR-0003)
+# Allowed data_class values:
+#   - local_only (mandatory default; cloud models strictly prohibited)
+#   - cloud_ok_with_approval (local default; cloud allowed only with human-applied `cloud-approved` label)
+#   - cloud_ok (explicitly authorized for cloud models; zero secrets required)
+
+version: 1
+default_data_class: local_only
+
+repos:
+  software-factory:
+    path: ~/repos/software-factory
+    data_class: local_only
+    permanent_local_only: true
+    onboarded: true
+    notes: "Architecture, ADRs, registry, research notes, and infra IaC. Permanently local_only."
+
+  agent-configs:
+    path: ~/repos/agent-configs
+    data_class: cloud_ok
+    permanent_local_only: false
+    onboarded: true
+    notes: "Universal agent rules, skills, hooks, and governance docs (zero secrets or host topology)."
+
+  pilot-app-backend:
+    path: ~/repos/pilot-app-backend
+    data_class: cloud_ok_with_approval
+    permanent_local_only: false
+    onboarded: true
+    notes: "Pilot backend repository; local by default with per-ticket cloud approval label."
+
+  pilot-app-frontend:
+    path: ~/repos/pilot-app-frontend
+    data_class: cloud_ok_with_approval
+    permanent_local_only: false
+    onboarded: true
+    notes: "Pilot frontend repository; local by default with per-ticket cloud approval label."

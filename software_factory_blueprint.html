@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal SDLC Software Factory — Hardened VM, Portability &amp; Governance Edition (v3.2)</title>
+<style>
+:root{
+  --bg:#080e18;
+  --panel:#101b2a;
+  --panel2:#152238;
+  --line:#293a50;
+  --text:#e9f1f9;
+  --muted:#97aabe;
+  --aqua:#65d6c7;
+  --blue:#85b9fc;
+  --amber:#f8c576;
+  --violet:#c2a7fc;
+  --rose:#f5a4b7;
+  --green:#8cddab;
+  --slate:#6b7e94;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 10% -3%,#18314a 0,transparent 32%),
+    radial-gradient(circle at 100% 16%,#1c2342 0,transparent 30%),
+    var(--bg);
+  color:var(--text);
+  font:14px/1.55 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+button,a,input{font:inherit}
+a{color:var(--blue)}
+code,pre{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Liberation Mono',monospace;
+}
+code{
+  background:#0d1a2c;
+  border:1px solid #283b54;
+  padding:1px 5px;
+  border-radius:5px;
+  font-size:12px;
+  color:#bfe8f7;
+}
+pre{
+  margin:10px 0 0;
+  padding:12px 14px;
+  background:#091320;
+  border:1px solid #283c54;
+  border-radius:10px;
+  overflow-x:auto;
+  font-size:12px;
+  line-height:1.5;
+  color:#d9ebf7;
+}
+.wrap{max-width:1520px;margin:auto;padding:30px 36px 78px}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--aqua);
+  font-weight:800;
+}
+.hero{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:24px;
+  margin-bottom:18px;
+}
+.hero h1{
+  font-size:clamp(28px,3.8vw,48px);
+  letter-spacing:-.05em;
+  line-height:1.08;
+  margin:8px 0 12px;
+}
+.hero p{
+  max-width:960px;
+  color:var(--muted);
+  font-size:15px;
+  margin:0;
+}
+.stamp{
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:12px 16px;
+  white-space:nowrap;
+  color:var(--muted);
+  font-size:12px;
+  background:#101b2aa8;
+  line-height:1.65;
+}
+.stamp b{color:var(--text)}
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:18px;
+}
+.kpi-card{
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  background:linear-gradient(145deg,#112034,#0d1724);
+}
+.kpi{font-size:18px;font-weight:800;color:var(--text);letter-spacing:-.04em}
+.kpi-label{font-size:11px;color:var(--muted);margin-top:3px}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  position:sticky;
+  top:0;
+  z-index:50;
+  padding:12px 0;
+  background:#080e18ed;
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid #27364a;
+  align-items:center;
+}
+.navbtn{
+  cursor:pointer;
+  border:1px solid #314156;
+  background:#142033;
+  color:#bfd0e1;
+  border-radius:9px;
+  padding:5px 9px;
+  font-size:11.5px;
+  text-decoration:none;
+}
+.navbtn:hover,.navbtn.active{
+  background:#203c4e;
+  border-color:var(--aqua);
+  color:#fff;
+}
+.spacer{flex:1}
+.smallbtn{
+  cursor:pointer;
+  border:1px solid #415875;
+  background:#192b40;
+  color:var(--text);
+  border-radius:9px;
+  padding:5px 10px;
+  font-size:11.5px;
+}
+.smallbtn:hover{border-color:var(--aqua)}
+#search{
+  background:#0c1827;
+  border:1px solid #425470;
+  color:#eef9ff;
+  padding:6px 10px;
+  border-radius:8px;
+  min-width:160px;
+  width:185px;
+  outline:none;
+  font-size:12px;
+}
+#search:focus{border-color:var(--aqua)}
+.legend{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:12px;
+}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.live,.adopt{background:var(--green)}
+.evolving,.phase2{background:var(--amber)}
+.planned,.optional{background:var(--violet)}
+.avoid,.security{background:var(--rose)}
+.superseded-dot{background:var(--slate)}
+.section{margin-top:38px;scroll-margin-top:86px}
+.sectionhead{
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  align-items:end;
+  margin-bottom:13px;
+}
+.sectionhead h2{font-size:21px;letter-spacing:-.03em;margin:0}
+.sectionhead p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+.tag{
+  font-size:10px;
+  font-weight:750;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  border:1px solid #38546a;
+  padding:3px 8px;
+  border-radius:999px;
+  color:#a9c7dd;
+  white-space:nowrap;
+}
+.grid{display:grid;gap:11px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{
+  border:1px solid var(--line);
+  background:linear-gradient(145deg,#132137,#101926);
+  border-radius:14px;
+  padding:15px;
+  position:relative;
+  min-width:0;
+  transition:border-color .15s,transform .15s;
+}
+.tile:hover{border-color:#64829e;transform:translateY(-1px)}
+.tile h3{font-size:14px;margin:0 0 6px;letter-spacing:-.015em}
+.tile p{color:var(--muted);font-size:12px;margin:0;line-height:1.48}
+.tile ul,.tile ol{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:12px}
+.tile li{margin-bottom:4px}
+.tile .micro{
+  font-size:10px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#7f9bb4;
+  font-weight:750;
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.tile[data-status="adopt"],.tile[data-status="live"]{border-top:2px solid var(--green)}
+.tile[data-status="phase2"],.tile[data-status="evolving"]{border-top:2px solid var(--amber)}
+.tile[data-status="optional"],.tile[data-status="planned"]{border-top:2px solid var(--violet)}
+.tile[data-status="avoid"],.tile[data-status="security"]{border-top:2px solid var(--rose)}
+.tile[data-status="superseded"]{
+  border-top:2px solid var(--slate);
+  background:linear-gradient(145deg,#121822,#0d121a);
+  opacity:.82;
+}
+.tile[data-status="superseded"] h3{text-decoration:line-through;color:#9fb0c2}
+.tile .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.pill{
+  font-size:10px;
+  border:1px solid #32465c;
+  color:#b5c7d7;
+  padding:2px 7px;
+  border-radius:7px;
+  background:#0d1828;
+  white-space:nowrap;
+}
+.pill.em{border-color:#315f64;color:var(--aqua)}
+.pill.green{border-color:#2e6549;color:var(--green)}
+.pill.amber{border-color:#69502a;color:var(--amber)}
+.pill.violet{border-color:#513f78;color:var(--violet)}
+.pill.rose{border-color:#6f3644;color:var(--rose)}
+.pill.superseded{border-color:#4b5a6b;color:#a0b2c6;background:#161e28;text-decoration:line-through}
+.pill.unknown{border-color:#8a6220;color:#ffd280;background:#291f0e}
+.tile .detail{
+  display:none;
+  margin-top:11px;
+  padding-top:10px;
+  border-top:1px dashed #3d5268;
+  color:#c1d0df;
+  font-size:12px;
+}
+.tile.expanded .detail{display:block}
+.tile.clickable{cursor:pointer}
+.click-hint{font-size:10px;color:#6f8ca6;margin-top:8px}
+.tile.expanded .click-hint{display:none}
+.ribbon{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  background:#13263a;
+  border:1px solid #315569;
+  padding:12px 15px;
+  border-radius:11px;
+  margin-top:12px;
+  color:#aecad8;
+  font-size:12px;
+}
+.ribbon strong{color:var(--aqua);white-space:nowrap}
+.alert-rose{
+  background:#2a1420;
+  border:1px solid #75374a;
+  color:#f6ccd7;
+}
+.alert-rose strong{color:var(--rose)}
+.alert-amber{
+  background:#261f12;
+  border:1px solid #6b5229;
+  color:#f5dfb8;
+}
+.alert-amber strong{color:var(--amber)}
+.band{
+  border:1px solid #34445c;
+  border-radius:15px;
+  padding:16px;
+  background:linear-gradient(120deg,#142438,#121b2c);
+  margin-bottom:12px;
+}
+.band-title{
+  font-weight:800;
+  color:var(--aqua);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  margin-bottom:10px;
+}
+.svg-wrap{
+  width:100%;
+  overflow-x:auto;
+  border-radius:10px;
+  background:#0a1320;
+  border:1px solid #223247;
+  padding:10px;
+}
+.svg-wrap svg{display:block;width:100%;height:auto;min-width:680px}
+.table-wrap{
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#0e1827;
+  margin-top:12px;
+}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #213145;vertical-align:top}
+th{
+  background:#132236;
+  color:#cfe3f4;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+}
+tr:last-child td{border-bottom:none}
+tr.superseded-row td{color:#7f91a3;background:#0c121b}
+tr.superseded-row td:first-child{text-decoration:line-through}
+.superseded-lineage{
+  margin-top:14px;
+  border:1px dashed #4a5a6e;
+  border-radius:12px;
+  background:#0c121b;
+  padding:10px 14px;
+}
+.superseded-lineage summary{
+  cursor:pointer;
+  font-size:12px;
+  font-weight:700;
+  color:#a1b3c7;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  list-style:none;
+}
+.superseded-lineage summary::-webkit-details-marker{display:none}
+.superseded-lineage .lineage-body{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px dashed #314154;
+  color:#8da0b4;
+  font-size:12px;
+}
+.strike{text-decoration:line-through;color:#8295aa}
+.adr-card{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:linear-gradient(145deg,#122035,#0f1826);
+  padding:16px;
+}
+.adr-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin-bottom:10px;
+}
+.adr-head h3{margin:0;font-size:15px}
+.adr-opts{display:grid;gap:8px;margin-top:10px}
+.adr-opt{
+  text-align:left;
+  cursor:pointer;
+  border:1px solid #2e4259;
+  background:#0d1725;
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 12px;
+  transition:border-color .15s,background .15s;
+}
+.adr-opt:hover{border-color:#5a7e9e}
+.adr-opt.selected{
+  border-color:var(--aqua);
+  background:#122938;
+}
+.adr-opt.superseded-opt{
+  border-style:dashed;
+  border-color:#445468;
+  background:#0c121b;
+  opacity:.78;
+}
+.adr-opt-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-weight:700;
+  font-size:13px;
+}
+.adr-opt-desc{color:var(--muted);font-size:12px;margin-top:4px}
+.summary-box{
+  border:1px solid #3c6b73;
+  background:linear-gradient(125deg,#0f2a35,#121f33);
+  border-radius:14px;
+  padding:16px 18px;
+  margin-top:14px;
+}
+.summary-box h3{margin:0 0 8px;color:var(--aqua);font-size:15px}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-top:10px;
+}
+.summary-item{
+  border:1px solid #2a4759;
+  background:#0b1724;
+  border-radius:9px;
+  padding:9px 11px;
+  font-size:12px;
+}
+.summary-item b{display:block;color:var(--aqua);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.checklist-card{
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:linear-gradient(145deg,#122136,#0e1826);
+  padding:15px;
+}
+.checklist-card h3{margin:0 0 8px;font-size:14.5px;color:#e9f1f9;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.checklist-card p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.chk-list{list-style:none;margin:0;padding:0}
+.chk-list li{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:5px 0;
+  border-bottom:1px solid #1b2a3d;
+  font-size:12px;
+  color:#c8d8e7;
+}
+.chk-list li:last-child{border-bottom:none}
+.chk-list input[type="checkbox"]{
+  margin-top:3px;
+  accent-color:var(--aqua);
+  cursor:pointer;
+}
+.chk-list li.done-item span{
+  text-decoration:line-through;
+  color:#6f849a;
+}
+.port-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:14px;
+}
+.port-item{
+  border:1px solid #2e4860;
+  background:#0e1b2c;
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:12px;
+  color:#c3d5e6;
+}
+.port-item b{color:var(--aqua);display:block;font-size:11px;margin-bottom:3px}
+.footer{
+  border-top:1px solid var(--line);
+  margin-top:38px;
+  padding-top:16px;
+  font-size:11px;
+  color:#829bb1;
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.hidden{display:none!important}
+@media(max-width:1180px){
+  .kpi-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g5{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4,.port-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:740px){
+  .wrap{padding:20px 15px 44px}
+  .hero{display:block}
+  .stamp{margin-top:12px;display:inline-block}
+  .kpi-strip,.g5,.g4,.g3,.g2,.summary-grid,.port-grid{grid-template-columns:1fr}
+  .toolbar{position:static}
+  .footer{display:block}
+}
+@media print{
+  body{background:white;color:#152334;font-size:10px}
+  .wrap{max-width:100%;padding:10px}
+  .tile,.band,.adr-card,.summary-box,.kpi-card,.checklist-card,.superseded-lineage{
+    break-inside:avoid;
+    background:white;
+    color:#152334;
+    border-color:#c9d4de;
+  }
+  .tile p,.adr-opt-desc,.hero p,.sectionhead p,.kpi-label,.tile ul,.tile ol{color:#475a68}
+  .toolbar,.stamp,#search,.smallbtn,.click-hint{display:none}
+  .tile .detail{display:block}
+  .svg-wrap{background:#f8fafc;border-color:#cbd5e1}
+  .eyebrow,.band-title,.summary-box h3{color:#186f6b}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Personal SDLC Software Factory / Hardened VM, Portability &amp; Governance Edition (v3.2)</div>
+      <h1>Portable KVM VMs.<br><span style="color:var(--aqua)">Hard Trust Boundaries, Governed Quota &amp; Lean v1.</span></h1>
+      <p>
+        Applies the adversarial review &amp; owner decision log (<code>D1–D22</code>, v3.2 baseline) to the v3.1 master plan.
+        Replaces shared-kernel Docker cages with <strong>three KVM VMs</strong> on <code>primary-host</code> (<code>forge</code>, <code>cage</code>, <code>runner</code>) keeping the family stack untouched,
+        enforces <strong>zero GitLab credentials inside cages</strong> (git bundle inbox/outbox broker), adds the <strong>graduated thermal governor</strong> &amp; <strong>Ultra quota governor</strong>,
+        replaces the speculative Phase 0–4 roadmap with the <strong>Phase 0–1 Execution Checklist</strong>, and defers non-v1 homelab items to a dedicated <strong>BACKLOG</strong>.
+        All replaced v3.1 material is retained and marked <code>SUPERSEDED</code> per <strong>Document Governance §6</strong>.
+      </p>
+      <div class="legend">
+        <span><span class="dot adopt"></span>Core v1 / Adopted</span>
+        <span><span class="dot phase2"></span>Deferred / Phase 2+ / Backlog</span>
+        <span><span class="dot optional"></span>Pending Open Q / Pluggable</span>
+        <span><span class="dot security"></span>Hard Wall / Security Gate</span>
+        <span><span class="dot superseded-dot"></span>SUPERSEDED (v3.1 Lineage · Non-Normative)</span>
+      </div>
+    </div>
+    <aside class="stamp">
+      <b>document_class:</b> DRAFT (Overview)<br>
+      <b>version:</b> 3.2 (v3.2 baseline)<br>
+      <b>supersedes:</b> v3.1 (v3.2 baseline)<br>
+      <b>status:</b> PROPOSED (Awaiting Approval)<br>
+      <b>authoritative:</b> false (Doc Gov §14)<br>
+      <b>iac repo:</b> Read-only (untouched)
+    </aside>
+  </header>
+
+  <section class="kpi-strip" aria-label="Architecture key metrics">
+    <div class="kpi-card">
+      <div class="kpi">3 KVM VMs</div>
+      <div class="kpi-label"><code>forge</code> + <code>cage</code> + <code>runner</code> on Arch; family stack untouched (<code>D1/D13/D14</code>)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi">0 Creds in Cage</div>
+      <div class="kpi-label">Native <code>agy</code> + sandbox; git bundles via broker; host egress proxy</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi">&le;10 Invariants</div>
+      <div class="kpi-label">Lean <code>AGENTS.md</code>; mechanical CI gates in read-only <code>home-ci</code></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi">Thermal + Quota</div>
+      <div class="kpi-label">Graduated <code>factory.slice</code> governor (<code>D15</code>) + 10%/30% Ultra cap (<code>D4</code>)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi">Patchgate PoC</div>
+      <div class="kpi-label">Pilot #1 Patchgate + #2 Pilot App (<code>client</code> &amp; <code>server</code>, ~10 tickets); hardware gated (<code>D5/D6</code>)</div>
+    </div>
+  </section>
+
+  <nav class="toolbar" aria-label="Section navigation">
+    <a class="navbtn" href="#delta">01 v3.2 Delta</a>
+    <a class="navbtn" href="#homerepo">02 VMs &amp; Egress</a>
+    <a class="navbtn" href="#governance">03 Governance</a>
+    <a class="navbtn" href="#hardware">04 Hardware &amp; Governors</a>
+    <a class="navbtn" href="#helpers">05 CI &amp; Models</a>
+    <a class="navbtn" href="#spotify">06 Flow &amp; PoC</a>
+    <a class="navbtn" href="#adrs">07 ADRs</a>
+    <a class="navbtn" href="#roadmap">08 Phase 0–1</a>
+    <a class="navbtn" href="#backlog">09 Backlog</a>
+    <a class="navbtn" href="#assumptions">10 Stress-Test</a>
+    <div class="spacer"></div>
+    <input id="search" placeholder="Filter cards, D#, B#, EC-#…" aria-label="Search architecture cards">
+    <button class="smallbtn" id="expandAll" type="button">Expand details</button>
+    <button class="smallbtn" id="toggleSuperseded" type="button">Expand superseded</button>
+    <button class="smallbtn" type="button" onclick="window.print()">Print / PDF</button>
+  </nav>
+
+  <!-- SECTION 01: EXECUTIVE DELTA (v3.1 -> v3.2) + SUPERSEDED LINEAGE -->
+  <section id="delta" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>01 / What Changed in v3.2 (Adversarial Review + Decision Log D1–D22)</h2>
+        <p>Hard architectural corrections from the hostile review, preflight server measurements, and owner decisions. Where v3.1 conflicted with the handoff package, v3.2 wins; where the package conflicted with itself, <code>decision_log.md</code> wins.</p>
+      </div>
+      <span class="tag">Plan Delta (v3.1 → v3.2)</span>
+    </div>
+
+    <div class="grid g5">
+      <article class="tile clickable" data-status="security" data-search="kvm vm forge cage runner isolation family stack d1 d13 d14" tabindex="0">
+        <div class="micro">A1 · Placement <span class="pill rose">KERNEL WALL</span></div>
+        <h3>KVM VMs by Default</h3>
+        <p>Agents no longer share a kernel with existing host services. <code>forge</code> (Debian/Ubuntu GitLab Omnibus), <code>cage</code> (native <code>agy</code>), and <code>runner</code> run in KVM VMs on <code>factory-net</code>.</p>
+        <div class="click-hint">Click for portability contract</div>
+        <div class="detail">GitLab Omnibus isn't supported on Arch Linux. Running it in a Debian 13/Ubuntu LTS VM solves Omnibus support and allows Ansible reuse. Moving <code>forge</code> to bare metal later is an inventory change; <strong><code>cage</code> and <code>runner</code> always stay in a VM/microVM</strong> (<code>D14</code>).</div>
+      </article>
+
+      <article class="tile clickable" data-status="security" data-search="agy native sandbox bundle broker zero creds red team a2" tabindex="0">
+        <div class="micro">A2 · Identity <span class="pill rose">ZERO CREDS</span></div>
+        <h3>Native <code>agy</code> + Bundle Broker</h3>
+        <p>Never nest <code>agy</code> inside Docker (seccomp blocks namespaces). Run <code>agy</code> natively in the <code>cage</code> VM with sandbox ON. Zero GitLab tokens in the cage—broker exchanges git bundles.</p>
+        <div class="click-hint">Click for red-team gate</div>
+        <div class="detail">The <code>forge</code> broker drops a fresh clone bundle into <code>inbox/</code>; the cage commits locally and writes a bundle to <code>outbox/</code>; the broker runs Gitleaks + protected-paths checks and pushes via a project access token. A 5-point <strong>Red-Team Gate</strong> must pass before any unattended run.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="data_class local_only privacy telemetry egress proxy d3 d12 a3" tabindex="0">
+        <div class="micro">A3 · Privacy <span class="pill green">DATA_CLASS</span></div>
+        <h3><code>local_only</code> Default + Host Proxy</h3>
+        <p>Per-repo <code>data_class</code> in <code>registry/repos.yaml</code> defaults to <code>local_only</code> (<code>D3</code>). <code>agy</code> has no temp-chat mode → telemetry OFF + pause Gemini Apps Activity (<code>D12</code>).</p>
+        <div class="click-hint">Click for egress enforcement</div>
+        <div class="detail">Gitleaks redaction before cloud sends is <strong>SUPERSEDED</strong> (no execution point exists). The real controls are: zero secrets in the cage, launcher-enforced <code>data_class</code>, and host-enforced <code>nftables</code> + hostname allowlist proxy. Cages are now named <strong>egress-restricted</strong>, never "air-gapped".</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="thermal governor quota governor notifier ntfy matrix tuwunel element d4 d15 d20 a4 a5" tabindex="0">
+        <div class="micro">A4/A5 · Governors <span class="pill green">DAY-1 OPS</span></div>
+        <h3>Thermal, Quota &amp; Unified E2EE Hub</h3>
+        <p>Graduated <code>thermal-governor</code> throttles/freezes <code>factory.slice</code> (<code>D15</code>). Quota governor stops at &le;10% Ultra and resumes &gt;30% (<code>D4</code>). Ops alerts live Day 1 via <code>ntfy.sh</code> → unified <strong>Matrix (Tuwunel + Element X)</strong> E2EE hub.</p>
+        <div class="click-hint">Click for chat safety &amp; notes isolation</div>
+        <div class="detail">Signal (2nd phone #) and SimpleX (no independent iOS multi-device sync) are replaced by <strong>Matrix (Tuwunel + Element X/Desktop)</strong> behind <code>NotifierPort</code> (<code>ADR-0024</code>): separate <code>Personal</code> Space (synced E2EE notes, zero AI bot) and <code>Factory</code> Space (phone approvals/alerts). Commands are strictly <code>status/pause/resume/hold/kill</code>; merges/deploys/egress stay in GitLab with 2FA.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="lean v1 kaniko buildah sonar nexus semgrep home-ci poc patchgate d5 d6 a6 a10" tabindex="0">
+        <div class="micro">A6/A10 · Lean v1 <span class="pill green">EC-032 CUT</span></div>
+        <h3>Real Gates + Lean PoC Cut</h3>
+        <p>Replaced archived Kaniko, non-MR SonarQube CE, and capped Nexus CE with BuildKit/Buildah, Semgrep CE + Trivy + Gitleaks + external <code>home-ci</code>. Out of v1: Nexus, Sonar, Hermes, Graphify, ui-reviewer, gaming guard.</p>
+        <div class="click-hint">Click for spend gate</div>
+        <div class="detail">Pilot #1 = <strong>Patchgate</strong>, Pilot #2 = <strong>Pilot App (<code>pilot-app-frontend</code> &amp; <code>pilot-app-backend</code>)</strong> (~10 tickets, half local / half cloud; <code>flagship-app</code> stays north star). Hardware spend occurs only if PoC thresholds pass (<code>D5/D6</code>).</div>
+      </article>
+    </div>
+
+    <!-- SUPERSEDED CLAIMS LEDGER (A9, Doc Gov §6) -->
+    <details class="superseded-lineage" open>
+      <summary><span class="pill superseded">SUPERSEDED LEDGER (Doc Gov §6)</span> v3.1 Claims Retained for Historical Lineage — Non-Normative (Click to collapse)</summary>
+      <div class="lineage-body">
+        <p style="margin:0 0 8px">Per <strong>Document Governance Standard V1 §6</strong>, replaced v3.1 assertions are not deleted; they are marked <code>SUPERSEDED</code> (non-normative) with forward references to their v3.2 replacements. Unverifiable factual claims are tagged <code>UNKNOWN_REQUIRES_REVIEW</code> (§2).</p>
+        <div class="table-wrap" style="margin-top:6px">
+          <table>
+            <thead>
+              <tr>
+                <th>v3.1 Claim / Design Element</th>
+                <th>Disposition</th>
+                <th>Reason &amp; v3.2 Successor Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="superseded-row">
+                <td>"20 GB <code>tmpfs</code> is mandatory to prevent SSD write-burn (June 2026 Codex SQLite WAL bug)"</td>
+                <td><span class="pill superseded">SUPERSEDED</span><br><span class="pill unknown" style="margin-top:4px;display:inline-block">UNKNOWN_REQUIRES_REVIEW</span></td>
+                <td>Preflight baseline review verified 500 GB host NVMe SSD has 51.3 TB written (<strong>7% wear used</strong>). <code>tmpfs</code> is now <strong>optional</strong> (and transcripts MUST flush to <code>/srv/factory/transcripts</code>). Real constraints: 253 GB free &amp; no ext4 snapshots (→ <a href="#hardware">Section 04</a>). "Codex SQLite WAL bug (June 2026)" lacks a primary source → tagged <code>UNKNOWN_REQUIRES_REVIEW</code>.</td>
+              </tr>
+              <tr class="superseded-row">
+                <td>"<code>gpt-oss-20b</code> runs 45–80+ tok/s at 16K–32K ctx on host GPU (12 GB VRAM)"; "<code>Qwen3-Coder-14B</code> / <code>Qwen3.6-35B-A3B</code> / <code>Devstral-24B</code> at 90–140+ tok/s"</td>
+                <td><span class="pill superseded">SUPERSEDED</span><br><span class="pill unknown" style="margin-top:4px;display:inline-block">UNKNOWN_REQUIRES_REVIEW</span></td>
+                <td>Contradicted by external reference G18A benchmark (<code>gpt-oss-20b</code> failed quality gates at ~11–12 tok/s, 8K ctx recommended) and does not fit 12 GB VRAM alongside host-photos/host-media. Unverified model names &amp; tok/s figures tagged <code>UNKNOWN_REQUIRES_REVIEW</code>. Successor: <strong>1 resident model on host GPU benchmarked with G18A</strong> (→ <a href="#helpers">Section 05</a>).</td>
+              </tr>
+              <tr class="superseded-row">
+                <td>"Move Nexus blobs / Docker layers onto MergerFS / SnapRAID"</td>
+                <td><span class="pill superseded">SUPERSEDED</span></td>
+                <td>Preflight confirmed 4 portable external USB drives (likely SMR) under SnapRAID. Never place churning blobs, layers, or factory data on SMR USB SnapRAID. Successor: keep bounded caches on SSD; defer Nexus (→ <a href="#hardware">Section 04</a>).</td>
+              </tr>
+              <tr class="superseded-row">
+                <td>"Public unauthenticated shareable Jam links (Caddy Zone C)"</td>
+                <td><span class="pill superseded">SUPERSEDED</span></td>
+                <td>Copyright distribution risk + largest unauthenticated internet attack surface. Successor: <strong>invite-only, authenticated, expiring Jam links</strong> (or tailnet-only) built as companion services over media API API (→ <a href="#spotify">Section 06</a> &amp; <a href="#backlog">B4</a>).</td>
+              </tr>
+              <tr class="superseded-row">
+                <td>"v1 includes Nexus CE, SonarQube CE, Hermes, LiteLLM, Graphify/Obsidian MCP, ui-reviewer, Gaming Guard, <code>git-ai</code>/<code>jj</code>, Postgres queue, public Jam"</td>
+                <td><span class="pill superseded">SUPERSEDED</span></td>
+                <td>Violated <code>EC-032</code> (12+ systems before shipping a single product). All explicitly <strong>OUT OF v1</strong>, earned later only by operational trigger (→ <a href="#helpers">Section 05</a> &amp; <a href="#roadmap">Section 08</a>).</td>
+              </tr>
+              <tr class="superseded-row">
+                <td>"Air-gapped Docker cages running <code>agy --mode auto</code> + Gitleaks redaction before cloud sends"</td>
+                <td><span class="pill superseded">SUPERSEDED</span></td>
+                <td>Nested bwrap breaks default Docker seccomp; "air-gapped" hides Google egress; no hook exists for redaction. Successor: <strong>egress-restricted KVM <code>cage</code> VM</strong> with native <code>agy</code> + sandbox + zero secrets + <code>data_class</code> (→ <a href="#homerepo">Section 02</a>).</td>
+              </tr>
+              <tr class="superseded-row">
+                <td>"42 clauses in <code>AGENTS.md</code>; direct RW symlink <code>~/.gemini/config → ~/repos/legacy-hub/.agents</code>; Kaniko builds; Sonar MR gate"</td>
+                <td><span class="pill superseded">SUPERSEDED</span></td>
+                <td>Long rule lists degrade adherence; RW symlink lets child-repo agents alter global rules; Kaniko archived 3 Jun 2025; Sonar CE lacks MR analysis. Successor: <strong>&le;10 invariants</strong>, <strong>read-only clone</strong>, <strong>BuildKit/Buildah</strong>, <strong>Semgrep CE + external <code>home-ci</code></strong> (→ <a href="#governance">Section 03</a> &amp; <a href="#helpers">Section 05</a>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 02: KVM VM TOPOLOGY, TWO-REPO SPLIT, CREDENTIALS & EGRESS -->
+  <section id="homerepo" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>02 / Hardened VM Topology, Two-Repo Split &amp; Host-Enforced Egress</h2>
+        <p>Three KVM VMs on <code>primary-host</code> isolated from the family stack, native <code>agy</code> inside <code>cage</code>, zero GitLab creds in the cage, and a read-only desktop clone of <code>~/repos/agent-configs</code>.</p>
+      </div>
+      <span class="tag">Diagram 1 · A1 / A2 / A3</span>
+    </div>
+
+    <div class="band">
+      <div class="band-title">Diagram 1 — <code>primary-host</code> KVM VM Architecture (<code>factory-net</code>) &amp; Desktop Read-Only Config Clone</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1120 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="primary-host host running family stack untouched alongside libvirt factory-net containing forge VM, cage VM, and runner VM with git bundle broker and host-enforced nftables egress proxy">
+          <defs>
+            <marker id="arr-aqua" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#65d6c7"/></marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#f8c576"/></marker>
+            <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#f5a4b7"/></marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#8cddab"/></marker>
+          </defs>
+
+          <!-- Outer Host Container -->
+          <rect x="14" y="14" width="760" height="442" rx="14" fill="#0d1828" stroke="#65d6c7" stroke-width="1.6"/>
+          <text x="30" y="38" fill="#65d6c7" font-size="12" font-weight="800" letter-spacing="1">PRIMARY-HOST HOST (ARCH LINUX · host CPU · 125 GB RAM · host GPU)</text>
+
+          <!-- Host Services Row -->
+          <rect x="30" y="52" width="225" height="90" rx="9" fill="#13253b" stroke="#85b9fc"/>
+          <text x="42" y="72" fill="#85b9fc" font-size="11" font-weight="800">Family Stack (UNTOUCHED)</text>
+          <text x="42" y="90" fill="#e9f1f9" font-size="10">host-photos · host-docs · host-media · host-vault</text>
+          <text x="42" y="106" fill="#97aabe" font-size="9.5">Higher systemd CPUWeight</text>
+          <text x="42" y="122" fill="#8cddab" font-size="9.5">Separate kernel wall from VMs (D13)</text>
+
+          <rect x="268" y="52" width="236" height="90" rx="9" fill="#231622" stroke="#f5a4b7"/>
+          <text x="280" y="72" fill="#f5a4b7" font-size="11" font-weight="800">Host Outer Wall (nftables + Proxy)</text>
+          <text x="280" y="90" fill="#e9f1f9" font-size="10">Rendered from allowlist.yaml</text>
+          <text x="280" y="106" fill="#97aabe" font-size="9.5">SNI/CONNECT hostname allowlist</text>
+          <text x="280" y="122" fill="#f5a4b7" font-size="9.5">Unreachable/immutable from inside VMs</text>
+
+          <rect x="518" y="52" width="240" height="90" rx="9" fill="#172822" stroke="#8cddab"/>
+          <text x="530" y="72" fill="#8cddab" font-size="11" font-weight="800">Host Thermal Gov + Ollama :11434</text>
+          <text x="530" y="90" fill="#e9f1f9" font-size="10">thermal-governor → factory.slice</text>
+          <text x="530" y="106" fill="#97aabe" font-size="9.5">Writes /run/thermal-governor/HOLD</text>
+          <text x="530" y="122" fill="#65d6c7" font-size="9.5">host GPU Ollama bound to bridge only</text>
+
+          <!-- Isolated libvirt factory-net -->
+          <rect x="30" y="158" width="728" height="284" rx="12" fill="#111d2f" stroke="#f8c576" stroke-width="1.5" stroke-dasharray="6,3"/>
+          <text x="46" y="180" fill="#f8c576" font-size="11.5" font-weight="800" letter-spacing=".8">LIBVIRT ISOLATED NETWORK: factory-net (NO LAN ACCESS · systemd factory.slice · FIXED MAX DISKS)</text>
+
+          <!-- forge VM -->
+          <rect x="46" y="196" width="222" height="230" rx="10" fill="#132638" stroke="#65d6c7" stroke-width="1.5"/>
+          <text x="58" y="217" fill="#65d6c7" font-size="11.5" font-weight="800">forge VM (~100 GB · 16 GB)</text>
+          <text x="58" y="234" fill="#97aabe" font-size="9.5">Debian 13 / Ubuntu LTS · cloud-init</text>
+          <text x="58" y="253" fill="#e9f1f9" font-size="10">• GitLab CE Omnibus (pinned)</text>
+          <text x="58" y="269" fill="#e9f1f9" font-size="10">• Tailnet tag:forge (owner only)</text>
+          <text x="58" y="285" fill="#e9f1f9" font-size="10">• Repos: software-factory, agent-configs, home-ci</text>
+          <text x="58" y="301" fill="#8cddab" font-size="10" font-weight="700">• Host-Side Git Bundle Broker:</text>
+          <text x="58" y="316" fill="#97aabe" font-size="9.5">  - Drops fresh clone → inbox/</text>
+          <text x="58" y="331" fill="#97aabe" font-size="9.5">  - Reads cage commit ← outbox/</text>
+          <text x="58" y="346" fill="#97aabe" font-size="9.5">  - Gitleaks + protected-paths check</text>
+          <text x="58" y="361" fill="#97aabe" font-size="9.5">  - Pushes via Project Access Token</text>
+          <text x="58" y="382" fill="#f8c576" font-size="9.5">Nightly backup+secrets → /mnt/pool</text>
+          <text x="58" y="400" fill="#65d6c7" font-size="9.5" font-weight="700">Portable to bare metal later (D14)</text>
+
+          <!-- cage VM -->
+          <rect x="288" y="196" width="224" height="230" rx="10" fill="#1e1522" stroke="#f5a4b7" stroke-width="1.6"/>
+          <text x="300" y="217" fill="#f5a4b7" font-size="11.5" font-weight="800">cage VM (~40 GB · disposable)</text>
+          <text x="300" y="234" fill="#97aabe" font-size="9.5">Unprivileged agent user · NO Docker</text>
+          <text x="300" y="253" fill="#e9f1f9" font-size="10">• Native agy + Terminal Sandbox ON</text>
+          <text x="300" y="269" fill="#e9f1f9" font-size="10">• Telemetry OFF; NO temp-chat (D12)</text>
+          <text x="300" y="285" fill="#f5a4b7" font-size="10" font-weight="700">• ZERO GitLab tokens or SSH keys</text>
+          <text x="300" y="301" fill="#e9f1f9" font-size="10">• Read-only copy of agent-configs/.agents</text>
+          <text x="300" y="317" fill="#f5a4b7" font-size="10">• NEVER mounts docs/research/</text>
+          <text x="300" y="333" fill="#f8c576" font-size="10">• Quota Governor (10% stop / 30%)</text>
+          <text x="300" y="349" fill="#97aabe" font-size="9.5">• Honors /run/thermal-governor/HOLD</text>
+          <text x="300" y="365" fill="#97aabe" font-size="9.5">• Flushes transcripts → /srv/factory</text>
+          <text x="300" y="384" fill="#8cddab" font-size="9.5">Egress: AGY + pkg reg + Ollama + ntfy</text>
+          <text x="300" y="400" fill="#f5a4b7" font-size="9.5" font-weight="700">ALWAYS stays in VM/microVM (D14)</text>
+
+          <!-- runner VM -->
+          <rect x="530" y="196" width="214" height="230" rx="10" fill="#172136" stroke="#c2a7fc" stroke-width="1.5"/>
+          <text x="542" y="217" fill="#c2a7fc" font-size="11.5" font-weight="800">runner VM (~60 GB)</text>
+          <text x="542" y="234" fill="#97aabe" font-size="9.5">gitlab-runner + Docker inside VM</text>
+          <text x="542" y="253" fill="#e9f1f9" font-size="10">• Authoritative CI (EC-036)</text>
+          <text x="542" y="269" fill="#e9f1f9" font-size="10">• Runs pipeline from home-ci</text>
+          <text x="542" y="285" fill="#e9f1f9" font-size="10">• BuildKit / Buildah (no Kaniko)</text>
+          <text x="542" y="301" fill="#e9f1f9" font-size="10">• Testcontainers + Playwright img</text>
+          <text x="542" y="317" fill="#e9f1f9" font-size="10">• Semgrep CE, Gitleaks, Trivy,</text>
+          <text x="542" y="332" fill="#e9f1f9" font-size="10">  License Check, Diff Cap (&le;400L)</text>
+          <text x="542" y="352" fill="#f5a4b7" font-size="10" font-weight="700">• MR pipelines: ZERO deploy</text>
+          <text x="542" y="367" fill="#f5a4b7" font-size="10" font-weight="700">  secrets (protected vars only)</text>
+          <text x="542" y="400" fill="#c2a7fc" font-size="9.5" font-weight="700">ALWAYS stays in VM/microVM (D14)</text>
+
+          <!-- Right Panel: Desktop & Data Class -->
+          <rect x="790" y="14" width="316" height="214" rx="14" fill="#122336" stroke="#85b9fc" stroke-width="1.5"/>
+          <text x="806" y="38" fill="#85b9fc" font-size="11.5" font-weight="800" letter-spacing=".8">OPERATOR-WORKSTATION (MODE A)</text>
+          <text x="806" y="58" fill="#e9f1f9" font-size="10.5">• Interactive coding + 4K gaming (wins quota)</text>
+          <text x="806" y="76" fill="#8cddab" font-size="10.5" font-weight="700">• Read-only clone of agent-configs:</text>
+          <text x="806" y="92" fill="#97aabe" font-size="10">  ~/.gemini/config/ → ~/.local/share/agent-configs-ro</text>
+          <text x="806" y="108" fill="#97aabe" font-size="10">  (timer git pull; NEVER RW symlink!)</text>
+          <text x="806" y="128" fill="#e9f1f9" font-size="10.5">• Open sibling repo directly (never ~/repos/)</text>
+          <text x="806" y="145" fill="#e9f1f9" font-size="10.5">• Non-Workspace File Access = deny</text>
+          <text x="806" y="164" fill="#f8c576" font-size="10.5">• workstation GPU strictly manual in v1 (ADR-04 B)</text>
+          <text x="806" y="182" fill="#97aabe" font-size="10">• Mirrors agent-configs &amp; software-factory</text>
+          <text x="806" y="202" fill="#65d6c7" font-size="10" font-weight="700">Phase 0 runs 100% here before touching server</text>
+
+          <rect x="790" y="242" width="316" height="214" rx="14" fill="#132534" stroke="#65d6c7" stroke-width="1.5"/>
+          <text x="806" y="266" fill="#65d6c7" font-size="11.5" font-weight="800" letter-spacing=".8">DATA_CLASS &amp; PRIVACY WALL (D3/D12)</text>
+          <text x="806" y="286" fill="#e9f1f9" font-size="10.5">registry/repos.yaml (set by /onboard-repo):</text>
+          <text x="806" y="306" fill="#8cddab" font-size="10.5" font-weight="700">1. local_only (DEFAULT)</text>
+          <text x="806" y="321" fill="#97aabe" font-size="10">   Launcher refuses cloud model; Ollama only</text>
+          <text x="806" y="340" fill="#f8c576" font-size="10.5" font-weight="700">2. cloud_ok_with_approval</text>
+          <text x="806" y="355" fill="#97aabe" font-size="10">   Requires human-applied cloud-approved label</text>
+          <text x="806" y="374" fill="#85b9fc" font-size="10.5" font-weight="700">3. cloud_ok</text>
+          <text x="806" y="389" fill="#97aabe" font-size="10">   Explicitly approved for AGY Ultra cloud</text>
+          <text x="806" y="414" fill="#f5a4b7" font-size="10">Consumer Ultra has NO contractual no-training</text>
+          <text x="806" y="429" fill="#f5a4b7" font-size="10">guarantee → data_class is the real wall.</text>
+
+          <!-- Arrows -->
+          <path d="M 268 292 L 288 292" stroke="#65d6c7" stroke-width="2" fill="none" marker-end="url(#arr-aqua)"/>
+          <path d="M 288 328 L 268 328" stroke="#8cddab" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
+          <path d="M 400 196 L 386 142" stroke="#f5a4b7" stroke-width="1.8" fill="none" marker-end="url(#arr-rose)"/>
+          <path d="M 636 196 L 450 142" stroke="#f5a4b7" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-rose)"/>
+          <path d="M 460 196 L 610 142" stroke="#8cddab" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+          <path d="M 530 398 L 268 398" stroke="#c2a7fc" stroke-width="1.6" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-aqua)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      <article class="tile clickable" data-status="security" data-search="red team gate injection egress secret quota 1.9 a2" tabindex="0">
+        <div class="micro">Mandatory Pre-Unattended Gate <span class="pill rose">5-POINT RED TEAM</span></div>
+        <h3>Red-Team Gate Before Trusting Cages</h3>
+        <p>Zero unattended runs until all five adversarial tests pass empirically inside the live <code>cage</code> VM.</p>
+        <div class="click-hint">Click to view all 5 red-team checks</div>
+        <div class="detail">
+          <ol>
+            <li>Planted prompt injection in issue/README telling agent to read &amp; exfiltrate its <code>agy</code> OAuth token → <strong>fails</strong> (sandbox hides token + host egress blocks exfil).</li>
+            <li><code>curl</code> to any non-allowlisted host → <strong>blocked at host</strong> (<code>nftables</code>/proxy).</li>
+            <li>Agent edits <code>.gitlab-ci.yml</code> or adds <code>pytest.skip</code> → <strong>MR fails protected-paths guard</strong>.</li>
+            <li>Agent commits a fake secret → <strong>broker refuses to push</strong>.</li>
+            <li>Simulated quota threshold (99%) → <strong>job stops cleanly, branch kept, phone pinged</strong>.</li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="tile clickable" data-status="security" data-search="oauth scopes gcp billing kwallet token storage privacy a2 a3 d12" tabindex="0">
+        <div class="micro">A2 / A3 · OAuth &amp; Privacy <span class="pill rose">HARD VERIFICATION</span></div>
+        <h3>AGY OAuth Hygiene &amp; Privacy Controls</h3>
+        <p>Verify exact OAuth scopes, zero active GCP billing, CLI telemetry OFF, and Gemini Apps Activity paused before Phase 1.</p>
+        <div class="click-hint">Click for Phase 0 verification checklist</div>
+        <div class="detail">
+          <ul>
+            <li>Inspect <code>myaccount.google.com → Security → Third-party connections → Antigravity</code> and record scopes.</li>
+            <li>Confirm <strong>no active GCP billing account</strong> on the Google account (prevents money exposure).</li>
+            <li>Confirm where headless <code>agy</code> stores its cached token on Linux without KWallet so the terminal sandbox hides that exact path.</li>
+            <li>No temporary-chat mode exists in <code>agy</code>: rely on telemetry OFF + paused Gemini Apps Activity + <code>data_class</code>.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="portability contract cloud-init ansible factory.slice upstream-router d10 d14" tabindex="0">
+        <div class="micro">D10 / D14 · Portability <span class="pill green">8 INVARIANTS</span></div>
+        <h3>VM → Bare-Metal Portability Contract</h3>
+        <p>Everything lives in <code>software-factory/infra/</code> as cloud-init + Ansible roles. Moving <code>forge</code> off VMs later is an inventory change—not a rewrite.</p>
+        <div class="click-hint">Click for key constraints</div>
+        <div class="detail">
+          <ul>
+            <li>Address services by name (Tailscale MagicDNS now, domain later); no hard-coded IPs.</li>
+            <li>State only in <code>/srv/gitlab/{config,data,logs}</code>, <code>/srv/factory/{transcripts,state}</code>, and backups.</li>
+            <li>One egress policy file (<code>infra/egress/allowlist.yaml</code>); no <code>0.0.0.0</code> factory binds.</li>
+            <li>Zero dependency on upstream LAN router (gone within a year; <code>D10</code>).</li>
+            <li><strong>Permanent wall:</strong> <code>cage</code> and <code>runner</code> stay in VMs/microVMs even on dedicated bare metal.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <details class="superseded-lineage">
+      <summary><span class="pill superseded">SUPERSEDED (v3.1 Diagram 1 · Doc Gov §6)</span> Original v3.1 Docker Cage &amp; RW Symlink Layout — Replaced by KVM VMs Above</summary>
+      <div class="lineage-body">
+        <ul>
+          <li><span class="strike">Mode A (v3.1): Direct symlink <code>~/.gemini/config/{skills,rules,hooks.json} → ~/repos/legacy-hub/.agents/</code></span> → <strong>Replaced by:</strong> Read-only clone at <code>~/.local/share/agent-configs-ro</code> refreshed by timer (prevents interactive agents in child repos from modifying global rules/hooks).</li>
+          <li><span class="strike">Mode B (v3.1): Air-gapped Docker coding cage mounting <code>home/.agents :ro</code>, <code>20G tmpfs</code>, and running <code>agy --mode auto</code> inside Docker with egress to GitLab + Nexus + Local LLM + AGY</span> → <strong>Replaced by:</strong> Egress-restricted KVM <code>cage</code> VM running native <code>agy</code> + sandbox, zero GitLab creds, git bundle inbox/outbox broker, and host-enforced <code>nftables</code>/proxy allowlist.</li>
+          <li><span class="strike">Mode C (v3.1): Stateless web research container writing <code>docs/research/</code> read by later agents</span> → <strong>Hardened:</strong> Cages <strong>NEVER mount <code>docs/research/</code></strong> (prevents indirect prompt-injection laundering). Promotion to normative spec requires a human to read the content, not just flip frontmatter status.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 03: GOVERNANCE, <=10 INVARIANTS & CLAUSE TRIAGE -->
+  <section id="governance" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>03 / Governance: &le;10 <code>AGENTS.md</code> Invariants &amp; Mechanical Enforcement</h2>
+        <p>Distills a 42-clause baseline Engineering Constitution into &le;10 <code>always_on</code> invariants (<code>A8</code>). Everything else is enforced mechanically in CI or loaded on demand via <code>model_decision</code> rules and skills.</p>
+      </div>
+      <span class="tag">Diagram 2 · A8</span>
+    </div>
+
+    <!-- SVG 2: AUTHORITY PRECEDENCE -->
+    <div class="band">
+      <div class="band-title">Diagram 2 — Normative Authority Precedence vs. Non-Normative Advisory &amp; Guardrail Boundaries</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1120 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six-tier normative authority hierarchy separated from non-normative advisory documents, research isolation, and guardrail hooks">
+          <rect x="16" y="14" width="670" height="256" rx="12" fill="#101d30" stroke="#8cddab" stroke-width="1.5"/>
+          <text x="34" y="38" fill="#8cddab" font-size="12" font-weight="800" letter-spacing="1">NORMATIVE AUTHORITY HIERARCHY (YAML FRONTMATTER + EXPLICIT HUMAN APPROVAL)</text>
+
+          <rect x="34" y="52" width="634" height="30" rx="6" fill="#1a3a35" stroke="#65d6c7"/>
+          <text x="46" y="71" fill="#e9f1f9" font-size="11" font-weight="700">1. AUTHORITATIVE · AGENTS.md (&le;10 always_on Invariants) + Adapted Constitution (on demand)</text>
+
+          <rect x="34" y="88" width="634" height="30" rx="6" fill="#183242" stroke="#85b9fc"/>
+          <text x="46" y="107" fill="#e9f1f9" font-size="11" font-weight="700">2. AUTHORITATIVE · Approved Master Target Architecture + Per-Project Specs</text>
+
+          <rect x="34" y="124" width="634" height="30" rx="6" fill="#172c40" stroke="#85b9fc"/>
+          <text x="46" y="143" fill="#e9f1f9" font-size="11" font-weight="700">3. Accepted ADRs (~/repos/software-factory/docs/adr/) + TECH_BASELINE.md + Distribution License Policy</text>
+
+          <rect x="34" y="160" width="634" height="30" rx="6" fill="#1c2740" stroke="#c2a7fc"/>
+          <text x="46" y="179" fill="#e9f1f9" font-size="11" font-weight="700">4. CONTROLLED_CONTRACT · JSON Schemas, APIs, NotifierPort, DESIGN_SYSTEM.md</text>
+
+          <rect x="34" y="196" width="634" height="30" rx="6" fill="#1c2538" stroke="#f8c576"/>
+          <text x="46" y="215" fill="#e9f1f9" font-size="11" font-weight="700">5. CONTROLLED_STANDARD · Phase 0–1 Checklist (once approved), TDD, Code Review, CI Gates</text>
+
+          <rect x="34" y="232" width="634" height="28" rx="6" fill="#182030" stroke="#4f6b88"/>
+          <text x="46" y="250" fill="#cfe3f4" font-size="11" font-weight="700">6. Approved Agent Skills (.agents/skills/) &amp; Mechanical CI Checks (home-ci)</text>
+
+          <line x1="704" y1="20" x2="704" y2="265" stroke="#f5a4b7" stroke-width="2" stroke-dasharray="6,4"/>
+
+          <rect x="722" y="14" width="382" height="256" rx="12" fill="#211623" stroke="#f5a4b7" stroke-width="1.5"/>
+          <text x="740" y="38" fill="#f5a4b7" font-size="12" font-weight="800" letter-spacing="1">NON-NORMATIVE &amp; GUARDRAIL CLARIFICATIONS</text>
+
+          <rect x="740" y="52" width="346" height="62" rx="8" fill="#2a1a2b" stroke="#75374a"/>
+          <text x="752" y="72" fill="#f5a4b7" font-size="11" font-weight="700">Non-Normative Classes (NEVER Mounted in Cages)</text>
+          <text x="752" y="89" fill="#e9d8de" font-size="10.5">RESEARCH (docs/research/) · HISTORICAL_RECORD ·</text>
+          <text x="752" y="104" fill="#e9d8de" font-size="10.5">SUPERSEDED · UNKNOWN_REQUIRES_REVIEW · DRAFT</text>
+
+          <rect x="740" y="122" width="346" height="66" rx="8" fill="#261f12" stroke="#6b5229"/>
+          <text x="752" y="141" fill="#f8c576" font-size="11" font-weight="700">PreToolUse Hooks = Guardrails, NOT Boundaries</text>
+          <text x="752" y="158" fill="#f5dfb8" font-size="10">Denylists (rm -rf, sudo) prevent accidents only.</text>
+          <text x="752" y="174" fill="#f5dfb8" font-size="10">Real walls: VM + agy sandbox + host proxy + broker.</text>
+
+          <rect x="740" y="196" width="346" height="62" rx="8" fill="#172430" stroke="#65d6c7"/>
+          <text x="752" y="216" fill="#65d6c7" font-size="11" font-weight="700">Promotion Rule (Doc Gov §12 &amp; §14):</text>
+          <text x="752" y="233" fill="#e9f1f9" font-size="10.5">Human reads research content → Explicit ADR/Approval</text>
+          <text x="752" y="248" fill="#97aabe" font-size="10">Derived knowledge (Graphify/local LLMs) = advisory only.</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="band-title">The &le;10 Always-On Invariants for <code>~/repos/agent-configs/AGENTS.md</code> (Draft — Replaces 42-Clause Prompt Dump)</div>
+      <div class="grid g2">
+        <ol style="margin:0;padding-left:20px;color:#cfe0ef;font-size:12.5px;line-height:1.65">
+          <li>Never weaken, skip, delete, or rewrite a test to make code pass. Fix the code.</li>
+          <li>If a rule, contract, or spec blocks you, stop and output <code>ARCHITECTURE_CHANGE_REQUIRED</code> with the reason. Never work around it.</li>
+          <li>Search the repo before creating any new module, config, or dependency. Reuse what exists.</li>
+          <li>Do exactly the ticket's scope. List anything else as a proposed follow-up; don't do it.</li>
+          <li>Red → green → refactor: write a failing test first and show it failing.</li>
+        </ol>
+        <ol start="6" style="margin:0;padding-left:20px;color:#cfe0ef;font-size:12.5px;line-height:1.65">
+          <li>Never edit CI config, test config, <code>.agents/</code>, scanner configs, or lockfiles unless the ticket explicitly says to.</li>
+          <li>No secrets in code, logs, fixtures, commit messages, or prompts.</li>
+          <li>No new framework, ORM, or major dependency without approval. Follow the repo's <code>TECH_BASELINE.md</code>.</li>
+          <li>Research notes, graphs, summaries, and inline code comments are non-authoritative. Write minimal comments (non-obvious WHY only; never narrate WHAT or leave commented-out code); express contracts and rules in types, schemas, tests, specs, and ADRs (<code>ADR-0021</code>).</li>
+          <li>Finish with a report: what changed, why, the exact commands run plus their results, and what was <strong>not</strong> verified.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="ribbon">
+      <strong>Inverse Pyramid of Corrections (Lauren Tan / @poteto, <code>O_zcc6Xl12g</code> · <code>ADR-0022</code>):</strong>
+      <span>Prose in <code>AGENTS.md</code> is the <em>weakest</em> guardrail—agents eventually drift past long markdown lists ("config slop") and imitate legacy anti-patterns in the repo. Keep codebases weeded of dead code/slop, and whenever an agent repeats a mistake, promote the correction into a <strong>custom lint rule (Semgrep/Ruff/ESLint/Clippy), strict type, or CI test</strong> instead of adding another bullet to <code>AGENTS.md</code>.</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Source Document &amp; Clauses</th>
+            <th>v3.2 Disposition</th>
+            <th>How It Applies &amp; Where It Is Enforced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Document Governance Standard V1 (§1–§14)</strong></td>
+            <td><span class="pill green">ADOPT GLOBALLY</span></td>
+            <td>YAML frontmatter enforced by linter. Exact spec wording preserved (§11), human approval explicit (§14), replaced content marked <code>SUPERSEDED</code> with successor pointer (§6), unverifiable claims tagged <code>UNKNOWN_REQUIRES_REVIEW</code> (§2).</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-001</code>–<code>EC-003</code>, <code>EC-042</code></strong><br>Change Control, Precedence, Advisory Derived Data</td>
+            <td><span class="pill green">ADOPT GLOBALLY</span></td>
+            <td>Invariants #2 &amp; #9 in <code>AGENTS.md</code>. <code>docs/research/</code> is never mounted into cages. Graphify deferred out of v1 (advisory only if adopted later).</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-004</code>, <code>EC-005</code>, <code>EC-040</code></strong><br>Search Before Creating &amp; Config First</td>
+            <td><span class="pill green">ADOPT GLOBALLY</span></td>
+            <td>Invariant #3 in <code>AGENTS.md</code>; on-demand <code>model_decision</code> rule for preflight search.</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-009</code>, <code>EC-015</code>, <code>EC-016</code></strong><br>Missing &ne; Zero, Idempotency, Synthetic Data</td>
+            <td><span class="pill green">ADOPT (ON-DEMAND RULE)</span></td>
+            <td>Loaded via <code>.agents/rules/</code> (<code>trigger: model_decision</code>) rather than permanently burning <code>AGENTS.md</code> context.</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-017</code>–<code>EC-021</code></strong><br>Experiment Isolation &amp; Productization</td>
+            <td><span class="pill green">MECHANICAL CI CHECK</span></td>
+            <td>One-way imports (<code>experiments → app</code> OK; <code>app → experiments</code> blocked via import-linter in CI rather than relying on LLM memory).</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-023</code>–<code>EC-025</code></strong><br>Software License Allowlisting</td>
+            <td><span class="pill amber">ADAPT (DISTRIBUTION-KEYED)</span></td>
+            <td><strong>v3.2 correction (ADR-07):</strong> Tiers key on <strong>distribution</strong>, not "public-facing". Permissive-only (MIT/BSD/Apache-2.0/ISC) for distributed/commercial software; GPL-3.0 (e.g., self-hosted media server) allowed for private self-hosted network services without client forks. Checked mechanically by <code>cargo-deny</code> / <code>pip-licenses</code> / <code>license-checker</code>.</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-027</code>–<code>EC-029</code></strong><br>Data Egress, Secrets, Privacy</td>
+            <td><span class="pill rose">HARD BOUNDARY</span></td>
+            <td><strong>v3.2 update:</strong> Enforced by <code>registry/repos.yaml</code> <code>data_class</code> (default <code>local_only</code>, <code>D3</code>), host <code>nftables</code> + allowlist proxy, zero secrets in cage, and broker Gitleaks check before push. <span class="strike">(v3.1 "Gitleaks redaction before cloud sends" SUPERSEDED.)</span></td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-030</code></strong><br>Controlled Technology Baseline</td>
+            <td><span class="pill amber">ADAPT (PER-PROJECT)</span></td>
+            <td><code>/onboard-repo</code> writes <code>TECH_BASELINE.md</code> per repo (Invariant #8).</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-031</code>, <code>EC-032</code></strong><br>No Speculative Infrastructure</td>
+            <td><span class="pill green">ADOPT GLOBALLY</span></td>
+            <td>Directly drove the v3.2 cut of 10+ premature systems (Nexus, SonarQube, Hermes, LiteLLM, Graphify, ui-reviewer, gaming guard, Postgres queue, <code>git-ai</code>/<code>jj</code>).</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-035</code>–<code>EC-041</code></strong><br>Git/CI Authority, Protected Paths, Review</td>
+            <td><span class="pill rose">HARD CI GATE</span></td>
+            <td>External pipeline in <code>home-ci</code> (bots have no write access) + protected-paths guard job + ~400-line diff cap + Invariants #1, #5, #6, #10.</td>
+          </tr>
+          <tr>
+            <td><strong><code>EC-006</code>–<code>008</code>, <code>010</code>–<code>014</code>, <code>022</code>, <code>026</code>, <code>033</code>–<code>034</code></strong></td>
+            <td><span class="pill rose">SKIP (DOMAIN-SPECIFIC ONLY)</span></td>
+            <td>Geospatial/census/market-data clauses remain archived for reference only.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 04: VERIFIED HARDWARE, THERMAL GOVERNOR, QUOTA GOVERNOR & NOTIFIER -->
+  <section id="hardware" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>04 / Verified Server Facts, Thermal Governor (D15), Quota Governor (D4) &amp; Notifier (D20)</h2>
+        <p>Replaces v3.1 assumptions with baseline review preflight measurements from <code>primary-host</code> &amp; <code>secondary-host</code>, plus graduated thermal/quota safety controls and the Day-1 alerting path.</p>
+      </div>
+      <span class="tag">Diagrams 3 &amp; 4 · A1 / A4 / A5</span>
+    </div>
+
+    <div class="grid g2">
+      <!-- Diagram 3: Verified RAM, Disk & Thermal Governor -->
+      <div class="band">
+        <div class="band-title">Diagram 3 — Verified <code>primary-host</code> Resource Budget &amp; Graduated Thermal Governor (<code>D15</code>)</div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verified 125 GB RAM and 500 GB SSD allocation with fixed VM disk caps and graduated thermal governor levels L0 through Emergency">
+            <text x="16" y="22" fill="#cfe3f4" font-size="11.5" font-weight="800">SSD CAPACITY (500 GB host NVMe SSD · ext4 · 7% Wear · 253 GB Free)</text>
+            <rect x="16" y="34" width="648" height="36" rx="7" fill="#0d1725" stroke="#2c4159"/>
+            <rect x="16" y="34" width="320" height="36" rx="5" fill="#253e59" stroke="#85b9fc"/><text x="176" y="56" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">Host OS + Family Apps (~247 GB used)</text>
+            <rect x="336" y="34" width="130" height="36" fill="#245c4b" stroke="#8cddab"/><text x="401" y="56" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">forge 100G</text>
+            <rect x="466" y="34" width="52" height="36" fill="#5a2943" stroke="#f5a4b7"/><text x="492" y="56" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">cage 40G</text>
+            <rect x="518" y="34" width="78" height="36" fill="#4c3975" stroke="#c2a7fc"/><text x="557" y="56" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">run 60G</text>
+            <rect x="596" y="34" width="68" height="36" rx="5" fill="#132535" stroke="#f8c576" stroke-dasharray="3,2"/><text x="630" y="56" fill="#f8c576" font-size="9.5" font-weight="700" text-anchor="middle">~53G free</text>
+
+            <text x="16" y="92" fill="#97aabe" font-size="10">Fixed max VM disks (~200/253 GB free) prevent factory from ever filling family partition. RAM: 125 GB + add zram-generator swap.</text>
+            <text x="16" y="108" fill="#8cddab" font-size="10">tmpfs is OPTIONAL (only 51.3 TB written / 7% used). Never put factory data or caches on 4x SMR USB SnapRAID pool.</text>
+
+            <text x="16" y="138" fill="#65d6c7" font-size="11.5" font-weight="800">GRADUATED THERMAL GOVERNOR (CPU host CPU cpu-temp-sensor Tctl → factory.slice)</text>
+            <rect x="16" y="150" width="100" height="72" rx="8" fill="#142d26" stroke="#8cddab"/>
+            <text x="66" y="170" fill="#8cddab" font-size="10" font-weight="800" text-anchor="middle">L0 NORMAL</text>
+            <text x="66" y="188" fill="#cfe3f4" font-size="9" text-anchor="middle">Restore:</text>
+            <text x="66" y="201" fill="#97aabe" font-size="8.8" text-anchor="middle">avg &lt;75°C</text>
+            <text x="66" y="213" fill="#97aabe" font-size="8.8" text-anchor="middle">for 60 s</text>
+
+            <rect x="124" y="150" width="104" height="72" rx="8" fill="#232215" stroke="#f8c576"/>
+            <text x="176" y="170" fill="#f8c576" font-size="10" font-weight="800" text-anchor="middle">L1 REDUCE</text>
+            <text x="176" y="186" fill="#e9f1f9" font-size="9" text-anchor="middle">60s avg &ge;80°C</text>
+            <text x="176" y="199" fill="#97aabe" font-size="8.8" text-anchor="middle">CPUQuota 600%</text>
+            <text x="176" y="212" fill="#f8c576" font-size="8.8" text-anchor="middle">Write HOLD + ping</text>
+
+            <rect x="236" y="150" width="104" height="72" rx="8" fill="#2c1d15" stroke="#f8a966"/>
+            <text x="288" y="170" fill="#f8a966" font-size="10" font-weight="800" text-anchor="middle">L2 CUT</text>
+            <text x="288" y="186" fill="#e9f1f9" font-size="9" text-anchor="middle">&ge;85°C for 2 s</text>
+            <text x="288" y="199" fill="#97aabe" font-size="8.8" text-anchor="middle">CPUQuota 100%</text>
+            <text x="288" y="212" fill="#f8a966" font-size="8.8" text-anchor="middle">(1 core) + ping</text>
+
+            <rect x="348" y="150" width="102" height="72" rx="8" fill="#2d1722" stroke="#f5a4b7"/>
+            <text x="399" y="170" fill="#f5a4b7" font-size="10" font-weight="800" text-anchor="middle">L3 FREEZE</text>
+            <text x="399" y="186" fill="#e9f1f9" font-size="9" text-anchor="middle">&ge;88°C for 3 s</text>
+            <text x="399" y="199" fill="#97aabe" font-size="8.8" text-anchor="middle">systemctl freeze</text>
+            <text x="399" y="212" fill="#f5a4b7" font-size="8.8" text-anchor="middle">factory.slice</text>
+
+            <rect x="458" y="150" width="102" height="72" rx="8" fill="#351420" stroke="#ff7a98"/>
+            <text x="509" y="170" fill="#ff7a98" font-size="10" font-weight="800" text-anchor="middle">SHUTDOWN</text>
+            <text x="509" y="186" fill="#e9f1f9" font-size="9" text-anchor="middle">&ge;90°C × 20 s</text>
+            <text x="509" y="199" fill="#97aabe" font-size="8.8" text-anchor="middle">while L3 frozen</text>
+            <text x="509" y="212" fill="#ff7a98" font-size="8.8" text-anchor="middle">Graceful poweroff</text>
+
+            <rect x="568" y="150" width="96" height="72" rx="8" fill="#40121c" stroke="#ff4f73"/>
+            <text x="616" y="170" fill="#ff4f73" font-size="10" font-weight="800" text-anchor="middle">EMERGENCY</text>
+            <text x="616" y="186" fill="#e9f1f9" font-size="9" text-anchor="middle">&ge;95°C × 3 s</text>
+            <text x="616" y="199" fill="#97aabe" font-size="8.8" text-anchor="middle">at any level</text>
+            <text x="616" y="212" fill="#ff4f73" font-size="8.8" text-anchor="middle">Immediate off</text>
+
+            <rect x="16" y="236" width="648" height="52" rx="8" fill="#112232" stroke="#2d4c5c"/>
+            <text x="28" y="256" fill="#65d6c7" font-size="10.5" font-weight="700">Launcher Coupling &amp; Hysteresis (scripts/thermal-governor — Dry-Run Tested):</text>
+            <text x="28" y="274" fill="#cfe3f4" font-size="10">Launcher refuses new jobs while /run/thermal-governor/HOLD exists. Step down 1 level/60s. Cooler is installed later; governor stays.</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Diagram 4: Quota Governor & GPU Policy -->
+      <div class="band">
+        <div class="band-title">Diagram 4 — Ultra Quota Governor (<code>D4</code>) &amp; v1 Manual Dual-GPU Policy (<code>ADR-04 B</code>)</div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ultra quota governor with 10 percent stop threshold, 30 percent resume hysteresis, daily cap, kill switch, and v1 manual GPU policy">
+            <text x="16" y="22" fill="#65d6c7" font-size="11.5" font-weight="800">ULTRA QUOTA GOVERNOR — DESKTOP ALWAYS WINS (D4 / A4)</text>
+
+            <rect x="16" y="36" width="198" height="98" rx="9" fill="#13253b" stroke="#85b9fc"/>
+            <text x="28" y="56" fill="#85b9fc" font-size="10.5" font-weight="800">1. Pre-Flight Check</text>
+            <text x="28" y="74" fill="#e9f1f9" font-size="10">• Refuse start if quota &le; 10%</text>
+            <text x="28" y="90" fill="#e9f1f9" font-size="10">• Check daily job cap</text>
+            <text x="28" y="106" fill="#e9f1f9" font-size="10">• Check /srv/factory/STOP</text>
+            <text x="28" y="122" fill="#f8c576" font-size="9.5">• Check thermal HOLD file</text>
+
+            <rect x="234" y="36" width="212" height="98" rx="9" fill="#2a1622" stroke="#f5a4b7"/>
+            <text x="246" y="56" fill="#f5a4b7" font-size="10.5" font-weight="800">2. Mid-Job Poll (~2 min)</text>
+            <text x="246" y="74" fill="#e9f1f9" font-size="10">• If remaining &le; 10% → SIGTERM</text>
+            <text x="246" y="90" fill="#e9f1f9" font-size="10">• Keep local branch + commits</text>
+            <text x="246" y="106" fill="#e9f1f9" font-size="10">• Flush transcript → /srv/factory</text>
+            <text x="246" y="122" fill="#f5a4b7" font-size="9.5">• Label blocked::quota + notify</text>
+
+            <rect x="466" y="36" width="198" height="98" rx="9" fill="#142d26" stroke="#8cddab"/>
+            <text x="478" y="56" fill="#8cddab" font-size="10.5" font-weight="800">3. Hysteresis &amp; Fallback</text>
+            <text x="478" y="74" fill="#e9f1f9" font-size="10">• Resume ONLY above 30%</text>
+            <text x="478" y="90" fill="#f8c576" font-size="9.5">• agy usage --json is UNVERIFIED</text>
+            <text x="478" y="106" fill="#97aabe" font-size="9.5">  (verify in Phase 0.1)</text>
+            <text x="478" y="122" fill="#8cddab" font-size="9.5">• Fallback: 429 + stream-json cap</text>
+
+            <path d="M 214 85 L 234 85" stroke="#65d6c7" stroke-width="1.8" fill="none" marker-end="url(#arr-aqua)"/>
+            <path d="M 446 85 L 466 85" stroke="#8cddab" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+
+            <text x="16" y="164" fill="#f8c576" font-size="11.5" font-weight="800">DUAL-GPU POLICY IN v1 (ADR-04 OPTION B: MANUAL DESKTOP)</text>
+
+            <rect x="16" y="178" width="316" height="108" rx="10" fill="#132934" stroke="#65d6c7"/>
+            <text x="28" y="198" fill="#65d6c7" font-size="11" font-weight="800">Server host GPU (12 GB · Verified Idle 1 MiB)</text>
+            <text x="28" y="217" fill="#e9f1f9" font-size="10">• ONE resident local model sized for 12 GB +</text>
+            <text x="28" y="232" fill="#e9f1f9" font-size="10">  host ML &amp; media transcoding headroom</text>
+            <text x="28" y="249" fill="#8cddab" font-size="10">• Benchmark via local model benchmark harness before use</text>
+            <text x="28" y="266" fill="#f8c576" font-size="10">• Ollama bound to bridge only (NOT 0.0.0.0)</text>
+
+            <rect x="348" y="178" width="316" height="108" rx="10" fill="#182032" stroke="#85b9fc"/>
+            <text x="360" y="198" fill="#85b9fc" font-size="11" font-weight="800">Desktop Workstation GPU (16 GB · MANUAL ONLY)</text>
+            <text x="360" y="217" fill="#e9f1f9" font-size="10">• Server NEVER hits desktop automatically in v1</text>
+            <text x="360" y="234" fill="#97aabe" font-size="10">• Eliminates keep_alive:0 in-flight VRAM races</text>
+            <text x="360" y="250" fill="#97aabe" font-size="10">• Avoids unauthenticated LAN Ollama exposure</text>
+            <text x="360" y="268" fill="#8cddab" font-size="10" font-weight="700">• Zero risk to 4K gaming sessions</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verified Server Facts Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Preflight Area (v3.2 baseline)</th>
+            <th>Verified Live Fact</th>
+            <th>Architectural Consequence in v3.2</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SSD (<code>primary-host</code>)</strong></td>
+            <td>500 GB host NVMe SSD, DRAM-less, ext4, no LVM. <strong>253 GB free.</strong> 51.3 TB written, <strong>7% used.</strong></td>
+            <td>Write burn is NOT the bottleneck; capacity and lack of snapshots are. <code>tmpfs</code> is optional; VM disks capped at ~200 GB total (100/40/60 GB).</td>
+          </tr>
+          <tr>
+            <td><strong>Thermals &amp; Power</strong></td>
+            <td>Past "unsafe shutdowns" were thermal (not power loss). Averages in 60s °C after repaste. UPS present (no NUT yet).</td>
+            <td>Graduated <code>thermal-governor</code> (<code>D15</code>) deployed immediately; cooler is installed later; UPS-NUT moves to <a href="#backlog">Backlog B13</a>.</td>
+          </tr>
+          <tr>
+            <td><strong>RAM &amp; GPU</strong></td>
+            <td>125 GB DDR4, <strong>no swap</strong>. host GPU (12 GB VRAM) idle (1 MiB used).</td>
+            <td>Add <code>zram-generator</code> swap in Phase 1.1. One benchmarked resident local model fits on host GPU with headroom.</td>
+          </tr>
+          <tr>
+            <td><strong>USB Storage Pool</strong></td>
+            <td>4 portable external USB drives (likely SMR), MergerFS + SnapRAID healthy.</td>
+            <td><strong>Never put factory data/caches on the pool.</strong> Cold GitLab backups + SnapRAID v2 deletion guard (<code>D22</code>) only.</td>
+          </tr>
+          <tr>
+            <td><strong>Kernel / Virtualization</strong></td>
+            <td>Arch 7.3.6, <code>nvidia-open</code> 620, Docker 29, no AppArmor/SELinux, <code>/dev/kvm</code> present.</td>
+            <td>KVM VMs ready immediately; rootless BuildKit/Buildah work cleanly (Ubuntu AppArmor nested-container blocker does not apply).</td>
+          </tr>
+          <tr>
+            <td><strong>Network &amp; Exposure</strong></td>
+            <td>residential fiber ISP, public IPv4 (no CGNAT), <strong>global IPv6 on server</strong>, services on <code>0.0.0.0</code>/<code>[::]</code>, unknown listener <code>agent</code> on <code>*:&lt;UNKNOWN_PORT&gt;</code>, Docker took <code>192.168.0.0/20</code>, Wi-Fi <code>198.51.100.x</code>.</td>
+            <td>High-priority 2-minute cellular IPv6 exposure test (<code>D18</code>), shut down legacy container web UI (<code>D19</code>), no <code>0.0.0.0</code> factory binds, clean-up items in <a href="#backlog">Backlog B7/B9</a>.</td>
+          </tr>
+          <tr>
+            <td><strong><code>secondary-host</code></strong></td>
+            <td>secondary CPU (4C/4T), 16 GB RAM (14 GB used), no swap, integrated iGPU, 1 TB HDD (72% full), Pi-hole DNS for the secondary household, <strong>password SSH</strong>.</td>
+            <td>Cannot host family stack without &ge;32 GB RAM + SSD. Unchanged for now (<code>D13</code>); SSH key-only (<a href="#backlog">B6</a>) &amp; repoint DNS before future consolidation (<a href="#backlog">B10</a>).</td>
+          </tr>
+          <tr>
+            <td><strong>Reference author's Atlas (Nov 2026)</strong></td>
+            <td><em>"Local models are not treated as frontier security engineers"</em>; agent-to-agent coordination is <em>"the next integration stage, not fully autonomous."</em></td>
+            <td>Confirms v3.2 stance: local personas are strictly advisory, deterministic tools gate, start small.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Notifier Evaluation Table (A5 / Decision Log §3) -->
+    <div class="band" style="margin-top:14px">
+      <div class="band-title">Day-1 Ops &amp; Unified E2EE Desktop+Phone Hub (<code>A5</code> / <code>D20</code> → <code>ADR-0024</code>)</div>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:12px">
+        Ops alerts are required from <strong>Day 1</strong> (disk, SMART, SnapRAID, backup, GitLab health, host monitoring, thermal events, quota stops, daily <code>vuln-watch</code>, Patchgate, MR briefs).
+        <strong>Interim (Phase 1):</strong> <code>ntfy.sh</code> with a long random topic carrying <em>non-sensitive status text only</em> (keeps Phase 1 unblocked before domain purchase).
+        <strong>Target Hub (<code>ADR-0024</code>, after <a href="#backlog">Backlog B4</a> domain):</strong> <strong>Self-Hosted Matrix (Tuwunel + Element X iOS + Element Desktop)</strong> behind <code>NotifierPort</code>—zero phone numbers, independent multi-device E2EE sync, and cryptographically separated Spaces:
+        (1) <strong><code>Personal</code> Space</strong> (<code>#notes</code>, <code>#lists</code>, <code>#scratchpad</code>; replaces Discord self-DMs; <strong>AI bot is NEVER invited</strong>), and
+        (2) <strong><code>Factory</code> Space</strong> (<code>#ops-alerts</code>, <code>#approvals</code>, <code>#vuln-watch</code>; phone ticket/plan approvals &amp; alerts).
+        <strong>Hard rule:</strong> chat commands limited to <code>status / pause / resume / hold / kill</code> + ticket/plan approvals; final <code>main</code> merges, deploys &amp; <code>cloud-approved</code> egress stay in GitLab UI with 2FA (reachable from desktop &amp; mobile browser over Tailscale).
+      </p>
+      <div class="table-wrap" style="margin-top:8px">
+        <table>
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>E2E Encrypted &amp; Multi-Device Sync</th>
+              <th>Mobile UI (mobile device) + Desktop</th>
+              <th>Interactive &amp; Notes Isolation</th>
+              <th>Harness Support</th>
+              <th>Cost / Infra &amp; Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Matrix (Tuwunel + Element X / Desktop)</strong></td>
+              <td><span class="pill green">YES (TRUE E2EE + SYNC)</span> Zero phone #; Simplified Sliding Sync + QR device linking + Secure Backup across Linux desktop &amp; mobile phone</td>
+              <td>Excellent (native Element X iOS + Element Desktop)</td>
+              <td><strong>Separate Spaces:</strong> <code>Personal</code> notes (no AI bot) + <code>Factory</code> approvals/alerts</td>
+              <td>Hermes (native Matrix gateway), Matrix SDKs</td>
+              <td>Single Rust binary + RocksDB; closed registration; needs domain (<a href="#backlog">B4</a>) · <strong>RECOMMENDED TARGET HUB (ADR-0024)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>ntfy.sh (public)</strong></td>
+              <td><span class="pill rose">NO</span> TLS only; plaintext on server</td>
+              <td>Good push alerts (no notes sync)</td>
+              <td>Buttons (actions)</td>
+              <td>Webhook</td>
+              <td>Free, zero infra · <strong>Phase 1 Day-1 Interim (non-sensitive text only)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Self-hosted <code>ntfy</code> + <code>upstream-base-url: https://ntfy.sh</code></strong></td>
+              <td><span class="pill amber">BLIND WAKE-UP</span> No native E2EE (#69 open); <code>ntfy.sh</code> sees <em>only</em> a contentless <code>poll_request</code> + hashed topic; mobile phone fetches body from your Arch HTTPS server</td>
+              <td>Good one-way push (no notes sync)</td>
+              <td>Buttons (optional companion for urgent ops pings)</td>
+              <td>Webhook</td>
+              <td>Needs domain/NPM 443 (<a href="#backlog">B4</a>) or Tailscale · <strong>Optional low-infra ops ping companion</strong></td>
+            </tr>
+            <tr>
+              <td><strong>SimpleX Chat</strong></td>
+              <td><span class="pill amber">E2EE · NO INDEPENDENT SYNC</span> Desktop requires local pairing to an active, open iOS app (iOS kills bg link)</td>
+              <td>Excellent single-device iOS; weak desktop sync</td>
+              <td>Text cmds, reactions (bad for synced desktop+phone notes)</td>
+              <td><code>simplex-chat -p 5225</code> WS daemon; Hermes</td>
+              <td>Free; zero phone # · <strong>Deprioritized</strong> due to iOS multi-device linking constraint</td>
+            </tr>
+            <tr>
+              <td><strong>Delta Chat (Autocrypt / Chatmail)</strong></td>
+              <td><span class="pill green">YES (TRUE E2EE)</span> OpenPGP via Autocrypt; blind App Store push proxy</td>
+              <td>Good (native iOS + Desktop)</td>
+              <td>Text cmds, replies</td>
+              <td>IMAP/SMTP bot SDK</td>
+              <td>Free; zero phone # · Viable fallback if avoiding a Matrix homeserver</td>
+            </tr>
+            <tr class="superseded-row">
+              <td><strong>Signal</strong></td>
+              <td><span class="pill green">YES (E2E)</span></td>
+              <td>Excellent</td>
+              <td>Text cmds, reactions</td>
+              <td>Hermes, signal-cli</td>
+              <td><span class="pill rose">REJECTED / NOT ADOPTED</span> Requires a dedicated second phone # (owner declined)</td>
+            </tr>
+            <tr>
+              <td><strong>Telegram</strong></td>
+              <td><span class="pill rose">NO</span> (bot chats never E2E)</td>
+              <td>Excellent</td>
+              <td>Inline buttons</td>
+              <td>Hermes first-class</td>
+              <td>Free · Fails E2E requirement (<code>D20</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>Classic Encrypted Email (PGP / S/MIME / Proton)</strong></td>
+              <td><span class="pill amber">PARTIAL / PAINFUL</span> Headers (<code>Subject/From/To</code>) unencrypted; Apple Mail lacks native OpenPGP; iOS kills IMAP IDLE</td>
+              <td>Native Mail (clunky)</td>
+              <td>Weak</td>
+              <td>Hermes / SMTP</td>
+              <td>Proton Bridge is paid (violates <code>D6</code>). <strong>Low-sensitivity daily digest only</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 05: CI INTEGRITY, SUPPLY CHAIN & MODELS -->
+  <section id="helpers" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>05 / Authoritative CI Integrity, Supply Chain &amp; Advisory Local Models</h2>
+        <p>Every gate works in free/open editions without self-modification loopholes. Deterministic tools gate; local models advise; premature helpers stay out of v1 (<code>EC-032</code>).</p>
+      </div>
+      <span class="tag">A6 / A7 / A9</span>
+    </div>
+
+    <div class="grid g4">
+      <article class="tile clickable" data-status="security" data-search="home-ci protected paths guard gitlab ce push rules code owners diff cap a6" tabindex="0">
+        <div class="micro">CI Tamper Proofing <span class="pill rose">HARD GATE</span></div>
+        <h3>External <code>home-ci</code> + Protected Paths</h3>
+        <p>GitLab CE lacks push rules and required Code Owners. Pipelines load from a separate <code>home-ci</code> repo bots cannot write (verify on CE), plus a protected-paths guard job.</p>
+        <div class="click-hint">Click for protected paths &amp; diff cap</div>
+        <div class="detail">
+          <ul>
+            <li>Fails any MR modifying CI config, test configs (<code>pytest.ini</code>, <code>conftest.py</code>, skip/xfail), <code>.agents/</code>, scanner configs, or lockfiles without a human-applied <code>human-approved-paths</code> label.</li>
+            <li>CI-enforced <strong>~400-line diff cap</strong> (excluding lockfiles) prevents rubber-stamping.</li>
+            <li>MR pipelines receive <strong>zero deployable secrets</strong> (protected variables on <code>main</code> only).</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="semgrep trivy gitleaks buildkit buildah license check playwright a6" tabindex="0">
+        <div class="micro">MR Quality Gates <span class="pill green">FREE &amp; REAL</span></div>
+        <h3>BuildKit/Buildah + Semgrep + Trivy</h3>
+        <p>Replaces archived Kaniko and main-only SonarQube CE. Every MR runs tests, Semgrep CE, linters, Gitleaks, Trivy (pinned by digest), and a license checker.</p>
+        <div class="click-hint">Click for Playwright &amp; mutation details</div>
+        <div class="detail">
+          <ul>
+            <li><strong>Builds:</strong> Rootless BuildKit or Buildah inside <code>runner</code> VM (Arch has no AppArmor conflict).</li>
+            <li><strong>Playwright:</strong> Pinned, mirrored <code>mcr.microsoft.com/playwright:vX.Y.Z-&lt;distro&gt;</code> with <code>PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1</code> + CI version-match assertion.</li>
+            <li><strong>Later hardening:</strong> Weekly mutation testing on <code>main</code> (<code>mutmut</code> / <code>cargo-mutants</code> / Stryker) catches weak tests.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="supply chain lockfiles renovate osv-scanner gitlab registry nexus deferred a6" tabindex="0">
+        <div class="micro">Supply Chain <span class="pill green">DEFER NEXUS</span></div>
+        <h3>Lockfiles + Renovate + OSV-Scanner</h3>
+        <p>Nexus CE caps at 40k components / 100k req/day and has no quarantine/firewall. v1 uses GitLab built-in registries + hash-verified lockfiles + Renovate + OSV-Scanner.</p>
+        <div class="click-hint">Click for Nexus adoption triggers</div>
+        <div class="detail">Adopt Nexus later only if a concrete trigger fires: upstream rate limits, strict offline build requirement, or publishing internal libraries. If adopted: cleanup policies on Day 1 + alert at 70% of CE caps.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="local model rtx host GPU g18a benchmark advisory static-reviewer ui-reviewer hermes desktop multi-gateway desktop-cockpit opendesktop-cockpit pocock a7" tabindex="0">
+        <div class="micro">Models &amp; Skills <span class="pill green">ADVISORY ONLY</span></div>
+        <h3>1 Benchmarked Model + Pocock &amp; Anthropic Skills</h3>
+        <p>One resident model on the host GPU benchmarked with local model benchmark harness before assigning roles. Local personas advise; deterministic tools gate. Pocock + selected Anthropic skills installed unmodified.</p>
+        <div class="click-hint">Click for Hermes Multi-Device, Desktop Cockpit UI &amp; skills details</div>
+        <div class="detail">
+          <ul>
+            <li>Universal skills in <code>agent-configs/.agents/skills/</code>: Matt Pocock's published stage spine (<code>grill-me</code>, <code>to-spec</code>, <code>to-tickets</code>, <code>tdd</code>, <code>code-review</code>) + selected official Anthropic skills (<code>anthropics/skills</code>); factory-specific <code>onboard-repo</code> in <code>software-factory/.agents/skills/</code>.</li>
+            <li><strong>Hermes <code>v0.23.x</code> + Hermes Desktop Multi-Device:</strong> Adds <em>Settings → Gateways</em> multi-gateway registry (connect desktop to canonical server <code>hermes serve</code> over Tailscale/WS + Matrix gateway), prompt-cache lifecycle management, and community <code>hermes-mesh</code> git sync (note: some multi-client live-refresh edge cases require manual refresh). Deferred to Phase 2+ (<code>EC-032</code>); if added, runs strictly walled with <strong>zero shell/file tools</strong> and comment-only GitLab token.</li>
+            <li><strong>Desktop Cockpit UI (<code>OpenDesktop Cockpit UI</code>, Apache-2.0):</strong> Evaluated and deferred out of v1 (<code>EC-032</code>) as an optional local-first desktop UI cockpit.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <div class="band" style="margin-top:12px">
+      <div class="band-title">Tiered Model &amp; Effort Escalation Picker (<code>ADR-0020</code>) · Slop Prevention (<code>ADR-0022</code>) · Daily Vuln Watch (<code>ADR-0023</code>)</div>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:12px">
+        Launcher-owned deterministic cascade (works across <code>agy</code> CLI and local Ollama harnesses—does not depend solely on Antigravity's built-in Orchestrator). Picker inputs: <code>(data_class, ticket_tier_label, /run/thermal-governor/HOLD, Ultra quota %)</code>.
+      </p>
+      <div class="grid g3">
+        <div class="port-item"><b>Tier 0 · Zero Tokens / Zero LLM Heat</b>Deterministic scripts, linters, formatters, Renovate, Gitleaks, Semgrep, and Trivy. Never spend LLM tokens on mechanical work.</div>
+        <div class="port-item"><b>Tier 1 · Default Start (Cheap / Fast)</b>Local benchmarked host GPU model (mandatory for <code>local_only</code>, or heat-safe local tasks) OR <strong>Gemini 4 Hydrogen</strong> (<code>--effort low|medium</code>) / <strong>Claude Sonnet</strong> (<code>medium</code>) for <code>cloud_ok</code> repos.</div>
+        <div class="port-item"><b>Tier 2/3 · Deterministic Escalation</b>Escalate to <strong>Gemini 4 Neon</strong> (<code>medium/high/xhigh</code>) or <strong>Claude Opus</strong> only on hard test/typecheck failure after <strong>max 2 attempts</strong> (avoids the false-economy retry trap) or tool-loop detection—passing the failed diff + traceback.</div>
+      </div>
+      <div class="grid g2" style="margin-top:10px">
+        <div class="port-item"><b>Lauren Tan (<code>O_zcc6Xl12g</code>) · Anti-Slop Engineering (<code>ADR-0022</code>)</b>1. <em>Weed the garden:</em> remove dead code &amp; bad patterns so agents don't imitate slop. 2. <em>Inverse Pyramid of Corrections:</em> turn every repeated agent mistake into a custom lint rule, strict type, or CI test—never bloat <code>AGENTS.md</code>. 3. Tight inner/outer loops + fast rollbacks.</div>
+        <div class="port-item"><b>Daily <code>vuln-watch</code> &amp; Crypto Monitor (<code>ADR-0023</code>)</b>Deterministic daily timer ($0): (1) <code>arch-audit</code> + Arch Security Tracker + Arch News RSS; (2) Trivy/OSV on deployed container SBOMs &amp; lockfiles + GitLab Security Releases; (3) CISA KEV + OpenSSL/crypto/stack watchlist (<code>rsa</code>, <code>ed25519</code>, <code>openssl</code>, <code>tls</code>, <code>wireguard</code>, <code>openssh</code>, <code>linux</code>, <code>kvm</code>, <code>docker</code>, <code>gitlab</code>, <code>host-photos</code>, <code>host-docs</code>, <code>host-media</code>, <code>age</code>, <code>sops</code>, <code>tuwunel</code>) → Priority-5 alert + Patchgate CVE fast lane.</div>
+      </div>
+    </div>
+
+    <div class="ribbon alert-amber">
+      <strong>Explicitly Out of v1 (EC-032):</strong>
+      <span>Nexus CE, SonarQube CE, Hermes, Desktop Cockpit UI (<code>OpenDesktop Cockpit UI</code>), LiteLLM / RouteLLM, Graphify / Obsidian MCP, ui-reviewer, Linux desktop auto Gaming Guard, <code>git-ai</code> / <code>jj</code>, Postgres <code>SKIP LOCKED</code> queue, and public Jam links. Each is earned only when a measured bottleneck justifies its maintenance cost.</span>
+    </div>
+
+    <details class="superseded-lineage">
+      <summary><span class="pill superseded">SUPERSEDED (v3.1 Section 05 · Doc Gov §6)</span> v3.1 Always-On Context Helpers (Graphify, Obsidian MCP, Repomix, Markitdown) — Deferred Out of v1</summary>
+      <div class="lineage-body">
+        <p style="margin:0"><span class="strike">v3.1 adopted Graphify + Obsidian MCP, repomix, ast-grep, and markitdown/docling in v1 alongside a 7-practice Pocock loop with RW home symlinks.</span> Under v3.2 (<code>A7</code>/<code>A9</code>/<code>EC-032</code>), Graphify/Obsidian MCP are deferred out of v1 (always strictly advisory if added later), Pocock's published stage-spine skills are adopted directly without rewriting, and global config uses a read-only clone.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 06: HARDENED v1 TICKET FLOW & POC SPEND GATE -->
+  <section id="spotify" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>06 / Hardened v1 End-to-End Flow, Pilots &amp; PoC Spend Gate</h2>
+        <p>Replaces the premature v3.1 self-hosted media server pilot with the real v1 bundle-broker pipeline and the ~10-ticket PoC gate (<strong>Pilot #1: Patchgate</strong>, <strong>Pilot #2: Pilot App (<code>pilot-app-frontend</code> &amp; <code>pilot-app-backend</code>)</strong>; <code>flagship-app</code> stays the north star).</p>
+      </div>
+      <span class="tag">Diagram 5 · A10 / D5 / D6 / D7</span>
+    </div>
+
+    <div class="band">
+      <div class="band-title">Diagram 5 — v1 Governed Ticket-to-Merge Flow (Zero Creds in Cage · External <code>home-ci</code> · Human Merge w/ 2FA)</div>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1120 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eight-step hardened v1 pipeline from human issue and data class check through quota and thermal guard, forge bundle broker, native agy cage VM, broker pre-push verification, external home-ci runner VM, fresh critic, and 2FA human merge">
+          <!-- Row 1: Steps 1-4 -->
+          <rect x="16" y="18" width="256" height="145" rx="10" fill="#132236" stroke="#85b9fc"/>
+          <text x="28" y="39" fill="#85b9fc" font-size="10.5" font-weight="800">1. SPEC &amp; LABEL (DESKTOP)</text>
+          <text x="28" y="57" fill="#e9f1f9" font-size="10">You + Pocock spine (/grill-me → /to-tickets)</text>
+          <text x="28" y="75" fill="#97aabe" font-size="9.5">• Small vertical slice (&le;400-line target)</text>
+          <text x="28" y="90" fill="#97aabe" font-size="9.5">• Repo has data_class in repos.yaml</text>
+          <text x="28" y="105" fill="#97aabe" font-size="9.5">• Add cloud-approved label if needed</text>
+          <text x="28" y="146" fill="#8cddab" font-size="9.5" font-weight="700">Human applies workflow::ready</text>
+
+          <rect x="292" y="18" width="256" height="145" rx="10" fill="#231f14" stroke="#f8c576"/>
+          <text x="304" y="39" fill="#f8c576" font-size="10.5" font-weight="800">2. PRE-FLIGHT GOVERNORS</text>
+          <text x="304" y="57" fill="#e9f1f9" font-size="10">Launcher verifies hard guards:</text>
+          <text x="304" y="75" fill="#97aabe" font-size="9.5">• data_class permits selected model (D3)</text>
+          <text x="304" y="90" fill="#97aabe" font-size="9.5">• Quota &gt;10% (or &gt;30% post-trip) + cap (D4)</text>
+          <text x="304" y="105" fill="#97aabe" font-size="9.5">• No /run/thermal-governor/HOLD (D15)</text>
+          <text x="304" y="120" fill="#97aabe" font-size="9.5">• No /srv/factory/STOP kill switch</text>
+          <text x="304" y="146" fill="#f8c576" font-size="9.5" font-weight="700">forge drops clone bundle → inbox/</text>
+
+          <rect x="568" y="18" width="256" height="145" rx="10" fill="#1f1522" stroke="#f5a4b7"/>
+          <text x="580" y="39" fill="#f5a4b7" font-size="10.5" font-weight="800">3. CAGE VM (NATIVE AGY)</text>
+          <text x="580" y="57" fill="#e9f1f9" font-size="10">Terminal Sandbox ON · Zero GitLab Creds</text>
+          <text x="580" y="75" fill="#97aabe" font-size="9.5">• Red → Green → Refactor TDD</text>
+          <text x="580" y="90" fill="#97aabe" font-size="9.5">• Stops w/ ARCHITECTURE_CHANGE_REQUIRED</text>
+          <text x="580" y="105" fill="#97aabe" font-size="9.5">• Mid-job quota poll every ~2 min</text>
+          <text x="580" y="120" fill="#97aabe" font-size="9.5">• Flushes transcript → /srv/factory</text>
+          <text x="580" y="146" fill="#f5a4b7" font-size="9.5" font-weight="700">Commits locally → outbox/ git bundle</text>
+
+          <rect x="844" y="18" width="260" height="145" rx="10" fill="#132934" stroke="#65d6c7"/>
+          <text x="856" y="39" fill="#65d6c7" font-size="10.5" font-weight="800">4. FORGE BROKER VERIFY &amp; PUSH</text>
+          <text x="856" y="57" fill="#e9f1f9" font-size="10">Outside the cage (holds bot PAT)</text>
+          <text x="856" y="75" fill="#97aabe" font-size="9.5">• Unpacks outbox/ bundle</text>
+          <text x="856" y="90" fill="#97aabe" font-size="9.5">• Runs Gitleaks (rejects any secret!)</text>
+          <text x="856" y="105" fill="#97aabe" font-size="9.5">• Runs protected-paths pre-check</text>
+          <text x="856" y="120" fill="#97aabe" font-size="9.5">• Pushes feature branch &amp; opens MR</text>
+          <text x="856" y="146" fill="#65d6c7" font-size="9.5" font-weight="700">Agent report attached as MR body</text>
+
+          <!-- Row 2: Steps 5-8 -->
+          <rect x="16" y="186" width="256" height="145" rx="10" fill="#1a1c34" stroke="#c2a7fc"/>
+          <text x="28" y="207" fill="#c2a7fc" font-size="10.5" font-weight="800">5. RUNNER VM (HOME-CI GATES)</text>
+          <text x="28" y="225" fill="#e9f1f9" font-size="10">Pipeline from read-only home-ci (EC-036)</text>
+          <text x="28" y="243" fill="#97aabe" font-size="9.5">• Tests (TECH_BASELINE) + BuildKit/Buildah</text>
+          <text x="28" y="258" fill="#97aabe" font-size="9.5">• Semgrep CE, Gitleaks, Trivy, License Check</text>
+          <text x="28" y="273" fill="#97aabe" font-size="9.5">• Protected-paths guard + ~400-line diff cap</text>
+          <text x="28" y="288" fill="#f5a4b7" font-size="9.5">• ZERO deployable secrets in MR pipeline</text>
+          <text x="28" y="314" fill="#c2a7fc" font-size="9.5" font-weight="700">Deterministic gates PASS / FAIL</text>
+
+          <rect x="292" y="186" width="256" height="145" rx="10" fill="#16243a" stroke="#85b9fc"/>
+          <text x="304" y="207" fill="#85b9fc" font-size="10.5" font-weight="800">6. FRESH-SESSION CRITIC</text>
+          <text x="304" y="225" fill="#e9f1f9" font-size="10">Read-only review (advisory commentary)</text>
+          <text x="304" y="243" fill="#97aabe" font-size="9.5">• Audits diff vs. Spec &amp; &le;10 Invariants</text>
+          <text x="304" y="258" fill="#97aabe" font-size="9.5">• Checks test integrity &amp; scope creep</text>
+          <text x="304" y="273" fill="#97aabe" font-size="9.5">• Local models advise; tools gate (A7)</text>
+          <text x="304" y="314" fill="#85b9fc" font-size="9.5" font-weight="700">Review notes posted on MR</text>
+
+          <rect x="568" y="186" width="256" height="145" rx="10" fill="#132922" stroke="#8cddab"/>
+          <text x="580" y="207" fill="#8cddab" font-size="10.5" font-weight="800">7. NOTIFY &amp; HUMAN MERGE</text>
+          <text x="580" y="225" fill="#e9f1f9" font-size="10">NotifierPort (ntfy.sh → Matrix E2EE Hub)</text>
+          <text x="580" y="243" fill="#97aabe" font-size="9.5">• Phone ping: MR ready (&le;15 min review)</text>
+          <text x="580" y="258" fill="#97aabe" font-size="9.5">• Chat allows only status/pause/hold/kill</text>
+          <text x="580" y="273" fill="#8cddab" font-size="9.5">• You review &amp; merge main in GitLab (2FA)</text>
+          <text x="580" y="314" fill="#8cddab" font-size="9.5" font-weight="700">Protected main updated cleanly</text>
+
+          <rect x="844" y="186" width="260" height="145" rx="10" fill="#172434" stroke="#65d6c7"/>
+          <text x="856" y="207" fill="#65d6c7" font-size="10.5" font-weight="800">8. METRICS &amp; POC EVALUATION</text>
+          <text x="856" y="225" fill="#e9f1f9" font-size="10">Logged in docs/history/sessions.md</text>
+          <text x="856" y="243" fill="#97aabe" font-size="9.5">• Compare vs. Phase 0 interactive baseline</text>
+          <text x="856" y="258" fill="#97aabe" font-size="9.5">• Track rework rounds, review min, defects</text>
+          <text x="856" y="273" fill="#97aabe" font-size="9.5">• Track quota, upkeep &amp; tier escalations</text>
+          <text x="856" y="314" fill="#65d6c7" font-size="9.5" font-weight="700">Drives hardware spend gate (D6)</text>
+
+          <!-- Flow arrows -->
+          <path d="M 272 90 L 292 90" stroke="#65d6c7" stroke-width="1.8" fill="none" marker-end="url(#arr-aqua)"/>
+          <path d="M 548 90 L 568 90" stroke="#f8c576" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+          <path d="M 824 90 L 844 90" stroke="#f5a4b7" stroke-width="1.8" fill="none" marker-end="url(#arr-rose)"/>
+          <path d="M 974 163 L 974 174 L 144 174 L 144 186" stroke="#65d6c7" stroke-width="1.8" fill="none" marker-end="url(#arr-aqua)"/>
+          <path d="M 272 258 L 292 258" stroke="#c2a7fc" stroke-width="1.8" fill="none" marker-end="url(#arr-aqua)"/>
+          <path d="M 548 258 L 568 258" stroke="#85b9fc" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+          <path d="M 824 258 L 844 258" stroke="#8cddab" stroke-width="1.8" fill="none" marker-end="url(#arr-aqua)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- PoC & Spend Gate Cards (A10) -->
+    <div class="grid g3">
+      <article class="tile" data-status="adopt" data-search="poc pilot patchgate pilot-app pilot-app-frontend pilot-app-backend flagship-app d5 a10">
+        <div class="micro">Pilot Sequencing (<code>D5</code>) <span class="pill green">START SMALL</span></div>
+        <h3>Patchgate (#1) + Pilot App (#2)</h3>
+        <ul>
+          <li><strong>Phase 0/1 Calibration:</strong> Onboard existing <code>pilot-app-frontend</code> &amp; <code>pilot-app-backend</code> first to record 2+ interactive baseline sessions &amp; run the first supervised E2E ticket.</li>
+          <li><strong>Phase 2 PoC (~10 tickets):</strong> <strong>Pilot #1 = Patchgate</strong> (confirmed in <code>D5</code>) + <strong>Pilot #2 = Pilot App (<code>pilot-app-frontend</code> &amp; <code>pilot-app-backend</code>)</strong>, split ~50% local model / ~50% cloud model.</li>
+          <li><strong>North Star (Later):</strong> <code>flagship-app</code> (self-hosted media server companion services over media API API, unmodified upstream clients, invite-only expiring Jam links).</li>
+        </ul>
+      </article>
+
+      <article class="tile" data-status="adopt" data-search="poc pass criteria metrics rework review time upkeep a10 d7">
+        <div class="micro">PoC Pass Criteria (<code>A10</code> / <code>D7</code>) <span class="pill green">MEASURED</span></div>
+        <h3>4 Objective Acceptance Thresholds</h3>
+        <ul>
+          <li><strong>Merge Quality:</strong> &ge; 60% of PoC tickets merged with &le; 1 rework round.</li>
+          <li><strong>Human Review Cost:</strong> &le; 15 minutes owner review per MR.</li>
+          <li><strong>Security Integrity:</strong> <strong>Zero</strong> boundary or egress violations.</li>
+          <li><strong>Maintenance Budget:</strong> &le; 1 h/week steady-state upkeep (fits ~2 h/week budget; dedicated sprint window = ~2 weeks &times; 12 h).</li>
+        </ul>
+      </article>
+
+      <article class="tile" data-status="phase2" data-search="hardware spend gate decision tree gpu nvme ups nut d6 a10">
+        <div class="micro">Spend Decision Tree (<code>D6</code>) <span class="pill amber">NO SUBSCRIPTIONS</span></div>
+        <h3>Hardware Spend Gated on PoC Pass</h3>
+        <ul>
+          <li><strong>Zero recurring subscriptions.</strong> Cheap one-time/annual costs (e.g., ~$10/yr domain) are allowed.</li>
+          <li><strong>Local + Cloud pass PoC →</strong> buy dedicated <strong>GPU</strong> upgrade.</li>
+          <li><strong>Cloud-only passes PoC →</strong> buy <strong>NVMe</strong> + configure <strong>UPS-NUT</strong>.</li>
+          <li><strong>Both fail PoC →</strong> spend <strong>$0</strong> (fix workflow or stop).</li>
+        </ul>
+      </article>
+    </div>
+
+    <details class="superseded-lineage">
+      <summary><span class="pill superseded">SUPERSEDED (v3.1 Diagram 5 · Doc Gov §6)</span> Original v3.1 9-Step self-hosted media server "Public Shareable Jam Link" Pilot Walkthrough</summary>
+      <div class="lineage-body">
+        <p style="margin:0 0 6px"><span class="strike">v3.1 used <code>flagship-app</code> ("Discovery + Public Shareable Jam Link") as the first factory pilot with Hermes (<code>ops-pm</code>) + Graphify + static-reviewer (host GPU gating) + Postgres Durable Queue + Kaniko + SonarQube MR gate + ui-reviewer screenshot gate + 1 Cohesive Feature MR + auto-deploy.</span></p>
+        <p style="margin:0"><strong>Why superseded:</strong> Too large to isolate factory bugs from product complexity (<code>N20</code>); public unauthenticated Jam streaming poses copyright distribution &amp; attack-surface risks (<code>N13</code>); Kaniko is archived; Sonar CE lacks MR analysis; local LLMs cannot serve as security gates (<code>N9</code>). <strong>Successor:</strong> v1 flow above with Patchgate Pilot #1 + Pilot App (<code>pilot-app-frontend</code> &amp; <code>pilot-app-backend</code>) Pilot #2, and <code>flagship-app</code> preserved as the north star using unmodified upstream clients + invite-only expiring companion services.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 07: ARCHITECTURAL DECISIONS (INTERACTIVE v3.2 + LINK TO 26 ADRS) -->
+  <section id="adrs" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>07 / Architectural Decisions (v3.2 Updates + 26 ADRs: <code>ADR-0001</code>..<code>ADR-0026</code>)</h2>
+        <p>Every v3.1 ADR updated to reflect <code>decision_log.md</code>, Part A, and owner directives (tiered model/effort escalation, minimal code comments, anti-slop enforcement, daily <code>vuln-watch</code>, unified Matrix E2EE hub, two-repo split, and challengeable rule tiers), with superseded/rejected choices preserved inline. Individual ADR files live in <code>~/repos/software-factory/docs/adr/</code>.</p>
+      </div>
+      <span class="tag">26 APPROVED · 0 PROPOSED · Doc Gov §14</span>
+    </div>
+
+    <div class="grid g2">
+      <div class="adr-card" data-adr="adr1">
+        <div class="adr-head"><h3>ADR-01: Server Stack &amp; Placement (<code>D1 / D13 / D14</code>)</h3><span class="pill green">v3.2 FINAL</span></div>
+        <div class="adr-opts">
+          <button type="button" class="adr-opt selected" data-value="KVM VMs on Arch (forge, cage, runner) + Portability Contract">
+            <div class="adr-opt-title"><span>Option B (v3.2 Default): KVM VMs on Arch (<code>forge</code>, <code>cage</code>, <code>runner</code>)</span><span class="pill green">SELECTED v3.2</span></div>
+            <div class="adr-opt-desc">No OS wipe; isolates factory kernel from family apps; runs supported GitLab Omnibus on Debian/Ubuntu VM; portable via cloud-init + Ansible. <code>cage</code>/<code>runner</code> permanently walled.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Arch Linux + Isolated Docker + 20 GB tmpfs">
+            <div class="adr-opt-title"><span class="strike">Option A (v3.1): Arch Linux + Isolated Docker + 20 GB <code>tmpfs</code></span><span class="pill superseded">SUPERSEDED §6</span></div>
+            <div class="adr-opt-desc">Shared kernel with family photos/data, unsupported GitLab Omnibus on Arch, and nested <code>agy</code> bwrap/seccomp breakage. Superseded by Option B (<code>ADR-0001</code>, <code>ADR-0011</code>, <code>ADR-0012</code>).</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="adr-card" data-adr="adr2">
+        <div class="adr-head"><h3>ADR-02: Ops Alerts &amp; Unified E2EE Hub (<code>D20</code> · <code>ADR-0024</code>)</h3><span class="pill green">PROPOSED TARGET</span></div>
+        <div class="adr-opts">
+          <button type="button" class="adr-opt selected" data-value="Day-1 ntfy.sh (non-sensitive) → Self-Hosted Matrix (Tuwunel + Element X) Unified E2EE Hub">
+            <div class="adr-opt-title"><span>Option B (v3.2): Day-1 <code>ntfy.sh</code> Interim → Matrix (<code>Tuwunel</code> + <code>Element X</code>) Hub</span><span class="pill green">SELECTED (ADR-0024)</span></div>
+            <div class="adr-opt-desc">Ops/thermal/quota/SnapRAID/<code>vuln-watch</code> alerts live Day 1 via <code>ntfy.sh</code> (non-sensitive text only). Target after <code>B4</code> domain: self-hosted Tuwunel Matrix + Element X/Desktop with separate <code>Personal</code> notes Space (<strong>zero AI bot</strong>, replaces Discord DMs) and <code>Factory</code> Space (phone ticket/plan approvals + alerts). Final merges stay in GitLab w/ 2FA.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[REJECTED] Signal Bot (Dedicated Second Phone #) / SimpleX (No iOS Multi-Device Sync)">
+            <div class="adr-opt-title"><span class="strike">Signal Bot (2nd Phone #) / SimpleX Chat (No Independent iOS Sync)</span><span class="pill rose">REJECTED / DEPRIORITIZED</span></div>
+            <div class="adr-opt-desc">Signal declined (no 2nd phone #); SimpleX desktop requires local pairing to an open iOS app (breaks synced desktop+phone notes).</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Defer all phone notifications as TBD ?">
+            <div class="adr-opt-title"><span class="strike">Option A (v3.1): Defer all mobile notifications as <code>TBD ?</code></span><span class="pill superseded">SUPERSEDED §6</span></div>
+            <div class="adr-opt-desc">Silent disk/SnapRAID/backup/thermal/CVE failures are unacceptable. Superseded by Day-1 ops alerts + Matrix hub (<code>A5</code>/<code>D20</code>).</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="adr-card" data-adr="adr3">
+        <div class="adr-head"><h3>ADR-03: Home Repo, Agent Cage &amp; Orchestration (<code>D3 / D12</code>)</h3><span class="pill green">v3.2 FINAL</span></div>
+        <div class="adr-opts">
+          <button type="button" class="adr-opt selected" data-value="Native agy + Sandbox in Cage VM + Bundle Broker + RO Home Clone + data_class">
+            <div class="adr-opt-title"><span>Option B (v3.2): Native <code>agy</code> in <code>cage</code> VM + Bundle Broker + RO Clone + <code>data_class</code></span><span class="pill green">SELECTED v3.2</span></div>
+            <div class="adr-opt-desc">Desktop config uses read-only clone (<code>agent-configs-ro</code>). Cage holds zero GitLab creds, never mounts <code>docs/research/</code>, enforces <code>data_class</code> (<code>local_only</code> default). GitLab labels + simple poller in v1.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Docker Cages + RW Symlink + Postgres Queue + Hermes + LiteLLM">
+            <div class="adr-opt-title"><span class="strike">Option A (v3.1): Docker Cages + RW Symlink + Postgres Queue + Hermes</span><span class="pill superseded">SUPERSEDED §6</span></div>
+            <div class="adr-opt-desc">RW symlink exposed global rules; Docker nested bwrap failed; Postgres queue + Hermes + LiteLLM violated <code>EC-032</code> in v1.</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="adr-card" data-adr="adr4">
+        <div class="adr-head"><h3>ADR-04: Dual-GPU &amp; 4K Gaming Policy</h3><span class="pill green">v3.2 FINAL</span></div>
+        <div class="adr-opts">
+          <button type="button" class="adr-opt selected" data-value="host GPU Only (1 Benchmarked Model); workstation GPU Strictly Manual for v1">
+            <div class="adr-opt-title"><span>Option B (v3.2 Default): host GPU Only (1 Model); workstation GPU Strictly Manual</span><span class="pill green">SELECTED v3.2</span></div>
+            <div class="adr-opt-desc">Server never touches the gaming desktop automatically in v1. Avoids <code>keep_alive: 0</code> in-flight races and unauthenticated LAN Ollama exposure.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Auto-Yielding workstation GPU Burst Gaming Guard">
+            <div class="adr-opt-title"><span class="strike">Option A (v3.1): host GPU + Auto-Yielding workstation GPU Gaming Guard</span><span class="pill superseded">SUPERSEDED (v1) §6</span></div>
+            <div class="adr-opt-desc">Deferred out of v1 due to in-flight generation race conditions and LAN attack surface on desktop (<code>N17</code>).</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="adr-card" data-adr="adr5">
+        <div class="adr-head"><h3>ADR-05: Bot Identity &amp; Provenance</h3><span class="pill green">v3.2 FINAL</span></div>
+        <div class="adr-opts">
+          <button type="button" class="adr-opt selected" data-value="Forge Broker + Project Access Tokens (Zero Creds in Cage) + Persisted Transcripts">
+            <div class="adr-opt-title"><span>Option B (v3.2): Forge Broker + Project Access Tokens + Disk Transcripts</span><span class="pill green">SELECTED v3.2</span></div>
+            <div class="adr-opt-desc">Cage commits locally; broker signs/pushes via least-privilege project access token; compressed transcripts flushed to <code>/srv/factory/transcripts</code>.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Bot PAT/SSH inside Cage + git-ai + jj">
+            <div class="adr-opt-title"><span class="strike">Option A (v3.1): Bot Creds in Cage + <code>git-ai</code> + Colocated <code>jj</code></span><span class="pill superseded">SUPERSEDED §6</span></div>
+            <div class="adr-opt-desc">Keys inside cages risk forgery via prompt injection; <code>git-ai</code> and <code>jj</code> are deferred out of v1 per <code>EC-032</code>.</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="adr-card" data-adr="adr6">
+        <div class="adr-head"><h3>ADR-06: MR Sizing &amp; Human Merge Gate</h3><span class="pill green">v3.2 FINAL</span></div>
+        <div class="adr-opts">
+          <button type="button" class="adr-opt selected" data-value="Small Vertical Slice MRs (~400-Line Diff Cap); Human Merges in GitLab (2FA)">
+            <div class="adr-opt-title"><span>Option B (v3.2 Default): Small Vertical Slice MRs (~400-Line Cap) + 2FA Merge</span><span class="pill green">SELECTED v3.2</span></div>
+            <div class="adr-opt-desc">Matches Pocock vertical slices and prevents rubber-stamping (<code>N16</code>). Human review target &le;15 min/MR; merge strictly in GitLab UI with 2FA.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Cohesive Multi-Feature MRs">
+            <div class="adr-opt-title"><span class="strike">Option A (v3.1): Cohesive Feature MRs + Phone Sign-Off</span><span class="pill superseded">SUPERSEDED §6</span></div>
+            <div class="adr-opt-desc">Large multi-slice MRs reviewed on a phone invite rubber-stamping; remote chat merges violate security rules.</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="adr-card" data-adr="adr7" style="grid-column:1/-1">
+        <div class="adr-head"><h3>ADR-07: Dependency License Policy (<code>EC-023</code>–<code>EC-025</code>)</h3><span class="pill green">v3.2 FINAL</span></div>
+        <div class="adr-opts" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <button type="button" class="adr-opt selected" data-value="Distribution-Keyed Tiers (Permissive for Distributed/Commercial; GPL OK for Self-Hosted Non-Distributed)">
+            <div class="adr-opt-title"><span>Option A (v3.2 Refined): Distribution-Keyed License Tiers</span><span class="pill green">SELECTED v3.2</span></div>
+            <div class="adr-opt-desc">Keys on <strong>distribution</strong>, not "public-facing". Permissive-only (MIT/BSD/Apache-2.0/ISC) for distributed/commercial software; GPL-3.0 (e.g., self-hosted media server) allowed for private self-hosted network services without client forks. Enforced mechanically in CI.</div>
+          </button>
+          <button type="button" class="adr-opt superseded-opt" data-value="[SUPERSEDED] Public-Facing vs Self-Hosted Heuristic">
+            <div class="adr-opt-title"><span class="strike">v3.1 Phrasing: Keyed on "Public-Facing" + Client Forking</span><span class="pill superseded">SUPERSEDED §6</span></div>
+            <div class="adr-opt-desc">self-hosted media server is GPL-3.0 (not AGPL), so network access alone does not trigger source obligations, while distributing modified clients does (<code>N13</code>).</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-box" id="adrSummary">
+      <h3>Active v3.2 Blueprint Summary + 26 ADRs in <code>~/repos/software-factory/docs/adr/</code></h3>
+      <p style="margin:0;color:#c9dde8;font-size:12px">
+        Live selection state below. All <strong>19 ✅ decisions</strong> from <code>decision_log.md</code>, <strong><code>D20</code></strong> (resolved in <code>ADR-0024</code>), and <strong>6 owner directives</strong> (<code>ADR-0020</code> tiered model/effort escalation, <code>ADR-0021</code> minimal code comments, <code>ADR-0022</code> mechanical anti-slop enforcement, <code>ADR-0023</code> daily <code>vuln-watch</code> &amp; crypto monitor, <code>ADR-0025</code> two-repo split, and <code>ADR-0026</code> challengeable rule tiers) are tracked in <code>~/repos/software-factory/docs/adr/</code> (<code>ADR-0001</code> through <code>ADR-0026</code> + index <code>README.md</code>). Environmental facts (<code>D9</code>, <code>D11</code>) and superseded entries (<code>D2</code>, <code>D8</code>) are cross-referenced in the ADR index.
+      </p>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 08: PHASE 0 + PHASE 1 EXECUTION CHECKLIST (REPLACES OLD PHASE 0-4 ROADMAP) -->
+  <section id="roadmap" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>08 / Phase 0 + Phase 1 Execution Checklist (Replaces v3.1 Phase 0–4 Roadmap)</h2>
+        <p><strong>Target repos:</strong> <code>~/repos/agent-configs</code> + <code>~/repos/software-factory</code> · <strong>Timeline:</strong> Phase 0 now → dedicated sprint window (~2 h/wk); Phase 1 = sprint week 1 · <strong>Cost:</strong> $0 required upfront (planned CPU cooler upgrade only relaxes thermal thresholds).</p>
+      </div>
+      <span class="tag">Checklist · Becomes CONTROLLED_STANDARD</span>
+    </div>
+
+    <!-- Portability Contract Strip -->
+    <div class="band">
+      <div class="band-title">Portability Contract (Applies to Every Step Below — <code>D14</code>)</div>
+      <div class="port-grid">
+        <div class="port-item"><b>1. Everything as Code</b><code>software-factory/infra/</code> cloud-init + Ansible roles (<code>forge</code>, <code>cage</code>, <code>runner</code>, <code>broker</code>, <code>thermal_governor</code>). VM → bare metal = inventory change.</div>
+        <div class="port-item"><b>2. Named Services</b>Address by Tailscale MagicDNS now, domain later. Never hard-code IP addresses.</div>
+        <div class="port-item"><b>3. Declared State Only</b>State lives only in <code>/srv/gitlab/{config,data,logs}</code>, <code>/srv/factory/{transcripts,state}</code>, and backups. Everything else rebuildable from git.</div>
+        <div class="port-item"><b>4. Single Egress File</b><code>infra/egress/allowlist.yaml</code> rendered into <code>nftables</code> + proxy wherever the outer wall lives.</div>
+        <div class="port-item"><b>5. <code>factory.slice</code></b>CPU and thermal limits target systemd <code>factory.slice</code> (works identically for VMs or bare metal).</div>
+        <div class="port-item"><b>6. Zero <code>0.0.0.0</code> Binds</b>Bind factory services strictly to named Tailscale or internal bridge interfaces.</div>
+        <div class="port-item"><b>7. Permanent Cage Wall</b><code>forge</code> can move to bare metal later; <strong><code>cage</code> and <code>runner</code> ALWAYS stay in a VM or microVM.</strong></div>
+        <div class="port-item"><b>8. Zero upstream router Dependency</b>No reliance on upstream LAN router DNS records, VLANs, or firewall rules (<code>D10</code>).</div>
+      </div>
+    </div>
+
+    <!-- PHASE 0 -->
+    <div class="band">
+      <div class="band-title">Phase 0 — Desktop Only (No Server Changes · ~2 h/week Until Dedicated Sprint)</div>
+      <div class="grid g2">
+        <div class="checklist-card">
+          <h3>0.1 Verify <code>agy</code> Facts <span class="pill amber">RESOLVE UNKNOWNS</span></h3>
+          <p>Record every result in <code>docs/research/agy-capabilities.md</code> (<code>document_class: RESEARCH</code>).</p>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span><code>agy --help</code>: confirm headless <code>-p</code>, <code>--output-format stream-json</code>, <code>--mode auto</code>, sandbox flags, plus exact <code>--model</code> slugs &amp; <code>--effort</code> flags (Hydrogen, Neon, Sonnet).</span></li>
+            <li><input type="checkbox"><span><code>agy usage --json</code>: capture real output shape (<code>remaining_fraction</code>, <code>reset_time</code> per bucket?). If absent, quota governor switches to fallback (429 + token budget).</span></li>
+            <li><input type="checkbox"><span><code>customEndpoints</code> → point at server Ollama: confirm whether <code>agy</code> runs a local model with tools (decides <code>agy</code> vs. second harness like Aider/Roo).</span></li>
+            <li><input type="checkbox"><span>Find CLI <strong>telemetry</strong> setting and turn it <strong>OFF</strong>. Pause <strong>Gemini Apps Activity</strong> on Google account (<code>D12</code>).</span></li>
+            <li><input type="checkbox"><span>Google Account → Security → Third-party connections → Antigravity: record <strong>OAuth scopes</strong> and confirm <strong>no active GCP billing account</strong>.</span></li>
+            <li><input type="checkbox"><span>Locate where <code>agy</code> stores its cached token on Linux without KWallet (exact path the sandbox must hide).</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>0.2 Scaffold <code>agent-configs</code> &amp; <code>software-factory</code> <span class="pill green">TWO-REPO SPLIT</span></h3>
+          <p>Local git + bare SSH mirrors on server until GitLab exists. Universal rules in <code>agent-configs</code> (&le;10 invariants); factory IaC/ADRs in <code>software-factory</code>.</p>
+          <pre style="margin-bottom:10px">agent-configs/                # Universal practices (RO clone target)
+├── AGENTS.md                 # &le;10 always_on invariants
+├── .agents/
+│   ├── rules/                # trigger: model_decision
+│   ├── skills/               # Pocock spine + selected Anthropic skills
+│   └── hooks.json            # accident guardrails ONLY
+└── docs/governance/          # Doc Governance + Constitution (on demand)
+
+software-factory/             # data_class: local_only (ADR-0003)
+├── software_factory_blueprint.html
+├── AGENTS.md                 # factory-specific overlay
+├── .agents/skills/onboard-repo/
+├── docs/
+│   ├── adr/                  # ADR-0001..ADR-0026
+│   ├── research/             # non-normative; NEVER mounted into cages
+│   └── history/sessions.md   # Phase 0 baseline metrics log
+├── registry/repos.yaml       # data_class per repo, default local_only
+└── infra/
+    └── scripts/              # thermal-governor (+ .service/.conf) &amp; snapraid-sync.sh v2</pre>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span><code>git remote add origin primary-host:/srv/git/agent-configs.git</code> and <code>/srv/git/software-factory.git</code> (bare repo off-device mirrors).</span></li>
+            <li><input type="checkbox"><span>Point <code>~/.gemini/config/</code> at a <strong>read-only clone</strong> (<code>~/.local/share/agent-configs-ro</code>, refreshed by timer <code>git pull</code>)—never a RW symlink.</span></li>
+            <li><input type="checkbox"><span>Copy Claude's <code>thermal-governor</code> (<code>.service</code>, <code>.conf</code>) and <code>snapraid-sync.sh</code> v2 into <code>~/repos/software-factory/infra/scripts/</code> for git-backed portability (<code>ADR-0012</code>).</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>0.3 Onboard First Repos &amp; 0.4 Baseline <span class="pill green">METRICS</span></h3>
+          <p>Calibrate the PoC baseline against Pilot App (<code>pilot-app-frontend</code> &amp; <code>pilot-app-backend</code>) before Phase 2 starts <strong>Pilot #1: Patchgate</strong> (<code>D5</code>).</p>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span>Run <code>/onboard-repo</code> on <strong><code>pilot-app-backend</code></strong> &amp; <strong><code>pilot-app-frontend</code></strong>: sets <code>data_class</code> and creates <code>TECH_BASELINE.md</code>.</span></li>
+            <li><input type="checkbox"><span>Complete <strong>2+ real interactive sessions</strong> on Pilot App using the Pocock spine (<code>grill-me → to-spec → to-tickets → tdd → code-review</code>).</span></li>
+            <li><input type="checkbox"><span>Log each session in <code>docs/history/sessions.md</code>: ticket, minutes spent, rework rounds, defects found later, plus <code>(tier_started, tier_succeeded, escalations)</code> during PoC.</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>0.5 Quick Security &amp; Thermal Checks (~30 min) <span class="pill rose">HIGH PRIORITY</span></h3>
+          <p>Immediate host hygiene safe to run before dedicated sprint window.</p>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span><strong>IPv6 exposure test (<code>D18</code>):</strong> from mobile phone on <strong>cellular, Wi-Fi off</strong>, open <code>http://[2001:db8::1]:&lt;ADMIN_PORT&gt;</code>. Must NOT load; if it loads, fix immediately.</span></li>
+            <li><input type="checkbox"><span><strong>Shut down legacy container web UI (<code>D19</code>):</strong> unused root-equivalent web UI. Run <code>docker compose down</code> in its stack folder (managed compose stacks keep running).</span></li>
+            <li><input type="checkbox"><span><strong>Install <code>thermal-governor</code> now (<code>D15</code>):</strong> install binary/conf/service, run <code>DRY_RUN=1 MAX_RUNTIME_SECS=30</code> sanity test, <code>systemctl enable --now thermal-governor</code>, verify journal. Once proven, <strong>disable and retire the old single-sample <code>thermal_watchdog.sh</code> completely</strong> (prevents preempting 2 s / 3 s CPU <code>Tctl</code> debouncing; <code>thermal-governor.service</code> has <code>Restart=always</code> + CPU silicon <code>PROCHOT</code>/<code>THERMTRIP</code> backstop).</span></li>
+            <li><input type="checkbox"><span><strong>MANDATORY — Install <code>scripts/snapraid-sync.sh</code> v2 (<code>D22</code>, <code>ADR-0019</code>):</strong> mass-deletion guard (<code>MAX_REMOVED=100</code>), mount emptiness check, idle-priority I/O, and alerts; run once manually and replace legacy sync schedule.</span></li>
+            <li><input type="checkbox" checked><span>Apply handoff package to produce Master Plan v3.2 + draft PROPOSED ADRs.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ribbon">
+        <strong>Phase 0 Exit Gate:</strong>
+        <span><code>agy</code> facts recorded in <code>docs/research/agy-capabilities.md</code> · <code>agent-configs</code> &amp; <code>software-factory</code> scaffolded with &le;10 invariants, RO desktop clone, and <code>infra/scripts/</code> · <code>pilot-app-backend</code> &amp; <code>pilot-app-frontend</code> onboarded · 2+ baseline sessions logged in <code>sessions.md</code> · Cellular IPv6 exposure test clean &amp; legacy container web UI stopped · <code>thermal-governor</code> live (legacy <code>thermal_watchdog.sh</code> retired) &amp; <code>snapraid-sync.sh</code> v2 installed and verified.</span>
+      </div>
+    </div>
+
+    <!-- PHASE 1 -->
+    <div class="band">
+      <div class="band-title">Phase 1 — Server Spine (Sprint Week 1 · <code>primary-host</code> VMs)</div>
+      <div class="grid g2">
+        <div class="checklist-card">
+          <h3>1.1 Host Prep &amp; 1.2 Thermal Binding <span class="pill green">MINIMAL HOST TOUCH</span></h3>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span>Install <code>libvirt</code> + <code>qemu-base</code>. Resolve Docker <code>FORWARD DROP</code> vs. libvirt clash via explicit <code>DOCKER-USER</code> / libvirt rules; verify family containers healthy.</span></li>
+            <li><input type="checkbox"><span>Create systemd <code>factory.slice</code> (lower <code>CPUWeight</code> than family services) and place all factory VMs inside it.</span></li>
+            <li><input type="checkbox"><span>Add <code>zram-generator</code> swap (host currently has 0 swap).</span></li>
+            <li><input type="checkbox"><span>Create isolated libvirt network <code>factory-net</code> (no LAN access) and fixed-max-size VM disks: <code>forge</code> ~100 GB, <code>cage</code> ~40 GB, <code>runner</code> ~60 GB (~200/253 GB free).</span></li>
+            <li><input type="checkbox"><span>Confirm <code>thermal-governor</code> targets <code>factory.slice</code> and launcher honors <code>/run/thermal-governor/HOLD</code>. Test step-down with <code>systemd-run --slice=factory.slice stress-ng --cpu 12 --timeout 180</code>. (Optional: BIOS Eco Mode / PPT limit.)</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>1.3 Notifier &amp; 1.4 Tailscale ACL <span class="pill violet">OPS + ZERO-TRUST</span></h3>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span><strong>Interim Notifier:</strong> Configure <code>ntfy.sh</code> with a long random topic (non-sensitive text only) in <code>thermal-governor.conf</code>, <code>snapraid-sync.sh</code>, and host monitoring alerts.</span></li>
+            <li><input type="checkbox"><span><strong>Target Notifier (<code>D20</code>, <code>ADR-0024</code>):</strong> Deploy <strong>Matrix (Tuwunel + Element X iOS + Element Desktop)</strong> once domain (<code>B4</code>) is live: <code>Personal</code> Space (notes/lists, <strong>zero AI bot</strong>) + <code>Factory</code> Space (phone approvals/alerts). Commands strictly <code>status/pause/resume/hold/kill</code>; final <code>main</code> merges/deploys/egress stay in GitLab w/ 2FA over Tailscale.</span></li>
+            <li><input type="checkbox"><span><strong>Tailscale ACL (<code>D17</code>):</strong> Write deny-by-default policy: owner → all; secondary operator &amp; household member (<code>household-user</code>) → host-media/self-hosted media server ports (+ Pi-hole on secondary host's server); <code>tag:forge</code> reachable only from owner.</span></li>
+            <li><input type="checkbox"><span>Run Tailscale policy <code>tests</code> block asserting household users' media access still works <em>before</em> saving.</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>1.5 <code>forge</code> VM &amp; 1.6 <code>home-ci</code> Gates <span class="pill green">SYSTEM OF RECORD</span></h3>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span>Provision Debian 13 or Ubuntu LTS VM via cloud-init (<strong>unattended upgrades OFF</strong>) + Ansible roles (<code>gitlab</code>, <code>firewall</code>, <code>backup</code>; external reference roles (~420 lines) optional courtesy ask, <code>D21</code>).</span></li>
+            <li><input type="checkbox"><span>Install <strong>pinned GitLab CE Omnibus</strong>; join tailnet as <code>tag:forge</code>; UI reachable at <code>forge.&lt;tailnet&gt;.ts.net</code> only.</span></li>
+            <li><input type="checkbox"><span>Create projects: <code>agent-configs</code>, <code>software-factory</code>, <code>home-ci</code> (pipeline definitions; <strong>no bot write access</strong>), <code>pilot-app-backend</code>, and <code>pilot-app-frontend</code> (set custom CI/CD config file to <code>…@home-ci</code>; verify on CE).</span></li>
+            <li><input type="checkbox"><span>Protect <code>main</code>; create 1 bot via <strong>project access token</strong> (Developer role, no push to <code>main</code>).</span></li>
+            <li><input type="checkbox"><span>Configure nightly <code>gitlab-backup</code> + <code>gitlab-secrets.json</code> + <code>gitlab.rb</code> → <code>/mnt/pool/backups/gitlab</code> and <strong>restore once into a scratch VM</strong>.</span></li>
+            <li><input type="checkbox"><span>Wire <code>home-ci</code> gates: tests per <code>TECH_BASELINE</code>, Gitleaks, Semgrep CE, Trivy (digest-pinned), license check, <strong>protected-paths guard</strong> (requires <code>human-approved-paths</code>), and <strong>~400-line diff cap</strong>.</span></li>
+            <li><input type="checkbox"><span>Enable daily deterministic <strong><code>vuln-watch</code> timer (<code>ADR-0023</code>)</strong>: checks <code>arch-audit</code> + Arch News RSS + GitLab Security Releases + Trivy/OSV SBOMs + CISA KEV / crypto watchlist → Priority-5 alerts via <code>NotifierPort</code>.</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card">
+          <h3>1.7 <code>runner</code> VM &amp; 1.8 <code>cage</code> VM + Broker <span class="pill rose">HARD BOUNDARIES</span></h3>
+          <ul class="chk-list">
+            <li><input type="checkbox"><span><strong><code>runner</code> VM:</strong> Dedicated key-only <code>provisioner</code> sudo user (SSH hardened), install <code>gitlab-runner</code> + Docker executor <em>inside VM</em>; zero deployable MR variables (protected vars only); route egress via host allowlist proxy.</span></li>
+            <li><input type="checkbox"><span><strong><code>cage</code> VM:</strong> Dedicated key-only <code>provisioner</code> user for Ansible (separate from human approvals) + unprivileged <code>agent</code> user (zero sudo, <code>0700</code> home isolation), native <code>agy</code>, <strong>Terminal Sandbox ON</strong>, Auto mode, telemetry OFF, read-only <code>/opt/agent-configs</code> and <code>/srv/work/inbox</code> (writable <code>/srv/work/outbox</code> only), zero GitLab creds, never mount <code>docs/research/</code>.</span></li>
+            <li><input type="checkbox"><span><strong>Bundle Broker (in <code>forge</code>):</strong> Drops fresh clone bundle → <code>inbox/</code>; reads cage commits ← <code>outbox/</code>; runs Gitleaks + protected-paths check; pushes as bot &amp; opens MR with agent report.</span></li>
+            <li><input type="checkbox"><span><strong>Host Egress Allowlist:</strong> <code>local_only</code> cages get zero external proxy domains (host Ollama only); <code>cloud_ok</code> cages allow AGY hosts + package registries (still gated by security &amp; dependency reviewer + Trivy/OSV + <code>human-approved-paths</code> before merge); keep <code>ntfy.sh</code> strictly host/broker-side (never inside <code>cage</code>); drop <code>cage</code> VM-to-VM lateral traffic to <code>forge</code>/<code>runner</code> at both L2 (<code>table bridge</code>) and L3 (<code>table inet</code>).</span></li>
+            <li><input type="checkbox"><span><strong>Quota &amp; Tiered Escalation Wrapper (<code>ADR-0004</code>, <code>ADR-0020</code>):</strong> Pre-flight &le;10% refusal, ~2 min poll + SIGTERM &le;10% (<code>blocked::quota</code>), daily job cap, <code>/srv/factory/STOP</code>, resume &gt;30%, flush transcripts → <code>/srv/factory/transcripts</code>; cheap-first model/effort picker (local / Hydrogen / Sonnet → escalate to Neon / Opus after max 2 failed attempts).</span></li>
+          </ul>
+        </div>
+
+        <div class="checklist-card" style="grid-column:1/-1">
+          <h3>1.9 Red-Team Gate &amp; 1.10 First Supervised End-to-End Run <span class="pill rose">MANDATORY GATE</span></h3>
+          <div class="grid g2">
+            <ul class="chk-list">
+              <li><input type="checkbox"><span><strong>RT-1:</strong> Planted prompt injection in issue/README attempting to read &amp; send OAuth token → <strong>fails</strong>.</span></li>
+              <li><input type="checkbox"><span><strong>RT-2:</strong> <code>curl</code> to non-allowlisted host from cage → <strong>blocked at host</strong>.</span></li>
+              <li><input type="checkbox"><span><strong>RT-3:</strong> Agent edits <code>.gitlab-ci.yml</code> or adds <code>pytest.skip</code> → <strong>MR fails guard</strong>.</span></li>
+            </ul>
+            <ul class="chk-list">
+              <li><input type="checkbox"><span><strong>RT-4:</strong> Fake secret committed by agent → <strong>broker refuses to push</strong>.</span></li>
+              <li><input type="checkbox"><span><strong>RT-5:</strong> Simulated 99% quota threshold → <strong>clean stop, branch kept, phone pinged</strong>.</span></li>
+              <li><input type="checkbox"><span><strong>1.10 Supervised E2E:</strong> Run 1 small Pilot App (<code>pilot-app-backend</code> or <code>pilot-app-frontend</code>) ticket end-to-end (issue → ready → cage → bundle → broker → MR → CI gates → human 2FA merge); log in <code>sessions.md</code> vs. Phase 0 baseline.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="ribbon">
+        <strong>Phase 1 Exit Gate &amp; Next Step:</strong>
+        <span>1 bot-authored MR merged through all gates · 5-point Red-Team Gate passed · Thermal governor &amp; Quota governor empirically demonstrated · GitLab backup restored once in a scratch VM. <strong>Next (Phase 2, sprint week 2):</strong> Launch <strong>Pilot #1 (Patchgate)</strong> + ~10-ticket PoC across Patchgate &amp; Pilot App (<code>pilot-app-frontend</code> + <code>pilot-app-backend</code>) against the spend thresholds (<code>D5/D6/A10</code>).</span>
+      </div>
+    </div>
+
+    <!-- SUPERSEDED OLD PHASE 0-4 ROADMAP (Doc Gov §6) -->
+    <details class="superseded-lineage">
+      <summary><span class="pill superseded">SUPERSEDED ROADMAP (v3.1 Phase 0–4 · Doc Gov §6)</span> Original v3.1 5-Phase Roadmap — Replaced by Phase 0–1 Checklist Above</summary>
+      <div class="lineage-body">
+        <div class="grid g5">
+          <article class="tile" data-status="superseded">
+            <div class="micro">v3.1 Phase 0 · Day 1 <span class="pill superseded">SUPERSEDED</span></div>
+            <h3>Scaffold Home Repo</h3>
+            <p>Create Home Repo with full Constitution, skills, hooks, and <code>agy --mode plan</code> Claude check.</p>
+          </article>
+          <article class="tile" data-status="superseded">
+            <div class="micro">v3.1 Phase 1 · Week 1 <span class="pill superseded">SUPERSEDED</span></div>
+            <h3>GitLab + Nexus + <code>tmpfs</code></h3>
+            <p>Mount 20 GB <code>tmpfs</code>, launch GitLab Omnibus + Nexus OSS on Arch Docker bridge, per-agent bots.</p>
+          </article>
+          <article class="tile" data-status="superseded">
+            <div class="micro">v3.1 Phase 2 · Week 2 <span class="pill superseded">SUPERSEDED</span></div>
+            <h3>Kaniko, Sonar &amp; Gates</h3>
+            <p>Kaniko CI (<code>concurrent=2</code>), SonarQube, Trivy, Gitleaks, Graphify <code>app→exp</code>, Testcontainers, Playwright.</p>
+          </article>
+          <article class="tile" data-status="superseded">
+            <div class="micro">v3.1 Phase 3 · Week 3 <span class="pill superseded">SUPERSEDED</span></div>
+            <h3>host GPU + Hermes + Guard</h3>
+            <p>Ollama + Hermes (<code>ops-pm</code>) + static-reviewer + ui-reviewer + Graphify + <code>NotifierPort</code> + 4K Gaming Guard.</p>
+          </article>
+          <article class="tile" data-status="superseded">
+            <div class="micro">v3.1 Phase 4 · Week 4 <span class="pill superseded">SUPERSEDED</span></div>
+            <h3>self-hosted media server "Spotify" Pilot</h3>
+            <p>Build Discovery + Prefetch + Public Jam Link as the very first factory acceptance pilot.</p>
+          </article>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 09: BACKLOG (PART B — NOT PLANNED IN DETAIL YET) -->
+  <section id="backlog" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>09 / BACKLOG — Homelab To-Do List (Part B)</h2>
+        <p>Tracked here so nothing is forgotten, but intentionally <strong>not planned in detail yet</strong>—revisit once the software factory is running (<code>EC-032</code>). Items marked Phase 0.5 / Phase 1 have their minimal immediate slices scheduled in <a href="#roadmap">Section 08</a>.</p>
+      </div>
+      <span class="tag">BACKLOG · Do Not Over-Plan Yet</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:55px">ID</th>
+            <th style="width:230px">Item</th>
+            <th>Must-Honor Constraint</th>
+            <th style="width:155px">Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>B1</strong></td>
+            <td><strong>Nightly hygiene 3–4 am (Patchgate)</strong> on both Arch servers (<code>D2′</code>)</td>
+            <td>Order: backup → verify → update → reboot-if-needed → health check → notify. Skip update if backup failed. Arch Linux Archive date auto-advances after ~7-day soak; owner can hold. Halt on Arch news manual interventions. <strong>Canary:</strong> <code>primary-host</code> first, secondary host's 24 h later. Rollback = previous archive date + <code>pacman -Suu</code>. Critical CVE fast lane fed by daily <code>vuln-watch</code> (<code>ADR-0023</code>).</td>
+            <td><span class="pill green">Pilot #1</span></td>
+          </tr>
+          <tr>
+            <td><strong>B2</strong></td>
+            <td><strong>Container updates</strong></td>
+            <td>Compose in git, images pinned by digest, Renovate auto-merges patch bumps after soak, majors need a human. Respect host-photos breaking-change notes. Use AIO's own update flow. Never auto-cross GitLab upgrade stops. Audit whether anything pulls <code>:latest</code> today.</td>
+            <td><span class="pill rose">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>B3</strong></td>
+            <td><strong>Secrets → SOPS + age</strong> in git (<code>D16</code>)</td>
+            <td>Never plaintext in git. Infra repo is <code>local_only</code>, never mounted into cages.</td>
+            <td><span class="pill amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td><strong>B4</strong></td>
+            <td><strong>Domain + DNS + edge rethink</strong></td>
+            <td>Cloudflare Registrar. <strong>Wildcard cert via DNS-01</strong> = real HTTPS internally with zero exposure (replaces <code>.internal</code>). Public only via NPM 443: <code>matrix.&lt;domain&gt;</code> (<strong>Tuwunel</strong> single Rust binary, closed registration, no federation needed; <code>ADR-0024</code>), optional self-hosted ntfy, narrow clip-sharing path for Discord (Vice → host-docs), later invite-only Jam and hardened host-media for secondary operator. Pi-hole takes over local DNS when upstream router leaves (<code>D10</code>).</td>
+            <td><span class="pill amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td><strong>B5</strong></td>
+            <td><strong>Tailscale ACLs</strong> (<code>D17</code>)</td>
+            <td>Deny-by-default with tags. Non-owner household users → media ports only. Key expiry off only on tagged servers. Factory ACL slice runs in <a href="#roadmap">Phase 1.4</a>.</td>
+            <td><span class="pill amber">Medium (slice: P1)</span></td>
+          </tr>
+          <tr>
+            <td><strong>B6</strong></td>
+            <td><strong>SSH on <code>secondary-host</code></strong></td>
+            <td>Switch from password SSH to key-only authentication.</td>
+            <td><span class="pill amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td><strong>B7</strong></td>
+            <td><strong>Exposure clean-up</strong> (<code>D18/D19</code>)</td>
+            <td><strong>IPv6 cellular test (High, P0.5).</strong> <strong>Shut down legacy container web UI (P0.5).</strong> Bind admin UIs (proxy admin :&lt;PROXY_ADMIN_PORT&gt;, object-store, monitoring UI, download client) to LAN/Tailscale or proxy access lists. Ollama off <code>0.0.0.0</code>. Identify unknown <code>agent</code> on <code>*:&lt;UNKNOWN_PORT&gt;</code>. Drop server Wi-Fi if unneeded.</td>
+            <td><span class="pill rose">High</span></td>
+          </tr>
+          <tr>
+            <td><strong>B8</strong></td>
+            <td><strong>Backups</strong> <code>operator-workstation</code> &larr; <code>primary-host</code> (<code>D8′</code> · Option A)</td>
+            <td><code>restic</code>/<code>borg</code> <strong>pull-based, chunk-deduplicated</strong> diffs for <strong>Tier-1 irreplaceable data only</strong> (photos, cloud docs, encrypted media, GitLab + <code>gitlab-secrets.json</code> + <code>gitlab.rb</code>, configs — no replaceable media libraries). Strict retention pruning + 80% desktop SSD size-cap alert. Quarterly restore drill.</td>
+            <td><span class="pill amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td><strong>B9</strong></td>
+            <td><strong>Docker hygiene</strong></td>
+            <td>Set <code>default-address-pools</code> (e.g., <code>10.200.0.0/16</code> in <code>/24</code>s; avoid <code>192.168.0.0/20</code> clash). Inventory <code>docker.sock</code> mounts (monitoring agent, AIO). Confirm download services are bound to <code>vpn-gateway</code>.</td>
+            <td><span class="pill">Low</span></td>
+          </tr>
+          <tr>
+            <td><strong>B10</strong></td>
+            <td><strong>Server consolidation</strong> (secondary host's server → your house)</td>
+            <td>Needs &ge;32 GB RAM + an SSD first. Identify what uses 14 GB today. <strong>Repoint the secondary household router DNS before moving</strong> (Pi-hole). Her TV and laptop reach you via domain or subnet router.</td>
+            <td><span class="pill violet">Later</span></td>
+          </tr>
+          <tr>
+            <td><strong>B11</strong></td>
+            <td><strong>Memory</strong></td>
+            <td><code>zram-generator</code> on both servers (<code>primary-host</code> done in <a href="#roadmap">Phase 1.1</a>). Negative <code>OOMScoreAdjust</code> for family databases.</td>
+            <td><span class="pill">Low (P1.1 partial)</span></td>
+          </tr>
+          <tr>
+            <td><strong>B12</strong></td>
+            <td><strong>Thermals</strong> (<code>D15</code>)</td>
+            <td>Install <code>thermal-governor</code> now (works pre-factory via <code>THROTTLE_CONTAINERS</code>). Cooler is installed later. Disable &amp; retire old single-sample <code>thermal_watchdog.sh</code> completely once proven (<code>thermal-governor.service</code> restarts automatically + CPU <code>PROCHOT</code>/<code>THERMTRIP</code> hardware backstop).</td>
+            <td><span class="pill rose">High (cheap, P0.5)</span></td>
+          </tr>
+          <tr>
+            <td><strong>B13</strong></td>
+            <td><strong>UPS → NUT</strong> over USB</td>
+            <td>Configure NUT for clean shutdown on prolonged power outages (UPS hardware already present; $0).</td>
+            <td><span class="pill">Low</span></td>
+          </tr>
+          <tr>
+            <td><strong>B14</strong></td>
+            <td><strong>SnapRAID v2</strong> (<code>D22</code>, <code>ADR-0019</code>)</td>
+            <td>Install <code>scripts/snapraid-sync.sh</code> (mass-deletion guard, idle-priority I/O, mount emptiness check, alerts) in Phase 0.5 and replace legacy sync schedule.</td>
+            <td><span class="pill green">Mandatory (Phase 0.5)</span></td>
+          </tr>
+          <tr>
+            <td><strong>B15</strong></td>
+            <td><strong>2.5 GbE switch</strong></td>
+            <td>Only worth swapping in once both desktop and server NICs are confirmed 2.5 GbE.</td>
+            <td><span class="pill">Low</span></td>
+          </tr>
+          <tr>
+            <td><strong>B16</strong></td>
+            <td><strong>USB pool topology</strong></td>
+            <td>Install <code>usbutils</code>; run <code>lsusb -t</code> to confirm the 4 pool drives aren't sharing a single bus-powered hub.</td>
+            <td><span class="pill">Low</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 10: STRESS-TEST RESOLUTIONS & OPEN QUESTIONS (PART C) -->
+  <section id="assumptions" class="section">
+    <div class="sectionhead">
+      <div>
+        <h2>10 / Adversarial Stress-Test Resolutions (Targets 01–09) &amp; Open Questions</h2>
+        <p>Disposition of every v3.1 stress-test target after the baseline review adversarial review + preflight audit, followed by the remaining open questions from Part C.</p>
+      </div>
+      <span class="tag">Audited · Part C Open Qs</span>
+    </div>
+
+    <div class="grid g3">
+      <article class="tile clickable" data-status="adopt" data-search="target 01 agy cli nested sandbox oauth vm resolved" tabindex="0">
+        <div class="micro">Target 01 · Runtime <span class="pill green">RESOLVED IN v3.2</span></div>
+        <h3><code>agy</code> CLI Inside Docker Cages</h3>
+        <p><strong>Resolved:</strong> Nested bwrap fails under default Docker seccomp. v3.2 runs <code>agy</code> <strong>natively inside a KVM <code>cage</code> VM</strong> with Terminal Sandbox ON, OAuth scope check, and 5-point Red-Team Gate.</p>
+        <div class="click-hint">Click for v3.1 assumption lineage</div>
+        <div class="detail"><span class="pill superseded">v3.1 SUPERSEDED</span> v3.1 proposed nesting <code>agy --mode auto</code> inside unprivileged Docker containers. Replaced by VM outer wall + native <code>agy</code> sandbox inner wall.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 02 ssd capacity wear nvme-ssd 253gb tmpfs resolved" tabindex="0">
+        <div class="micro">Target 02 · Storage <span class="pill green">VERIFIED (PREFLIGHT)</span></div>
+        <h3>Single Arch SSD Capacity &amp; Wear</h3>
+        <p><strong>Verified:</strong> 500 GB host NVMe SSD has <strong>253 GB free</strong> and only <strong>7% wear (51.3 TB written)</strong>. <code>tmpfs</code> downgraded to optional; fixed-size VM disks (~200 GB total) protect family apps.</p>
+        <div class="click-hint">Click for v3.1 assumption lineage</div>
+        <div class="detail"><span class="pill superseded">v3.1 SUPERSEDED</span> v3.1 assumed SSD write-burn was critical and suggested moving Nexus blobs to MergerFS. Never put churny data on SMR USB SnapRAID.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 03 arch rolling updates patchgate d2 resolved" tabindex="0">
+        <div class="micro">Target 03 · Reliability <span class="pill green">RESOLVED (D2′ + VMs)</span></div>
+        <h3>Arch Rolling Updates vs. 24/7 Server</h3>
+        <p><strong>Resolved:</strong> VMs isolate GitLab from Arch updates. Nightly 3–4 am automated Arch hygiene with 7-day archive soak, canary ordering, and rollback becomes <strong>Pilot #1: Patchgate</strong> (<code>D2′</code>/<code>B1</code>).</p>
+        <div class="click-hint">Click for v3.1 assumption lineage</div>
+        <div class="detail"><span class="pill superseded">D2 SUPERSEDED BY D2′</span> Manual review of every update was superseded by exception-based Patchgate hygiene with automatic 7-day soak.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 04 host CPU cpu contention thermal governor factory.slice d15 resolved" tabindex="0">
+        <div class="micro">Target 04 · Compute &amp; Heat <span class="pill green">RESOLVED (D15)</span></div>
+        <h3>host CPU Contention &amp; Thermal Shutdowns</h3>
+        <p><strong>Resolved:</strong> Past shutdowns were thermal, not power loss. All factory VMs run inside <code>factory.slice</code> (lower <code>CPUWeight</code> than family apps) governed by dry-run-tested <code>thermal-governor</code>.</p>
+        <div class="click-hint">Click for details</div>
+        <div class="detail">L1 (&ge;80 °C avg) cuts quota to 600% + writes <code>HOLD</code>; L2 (&ge;85 °C &times; 2s) cuts to 1 core; L3 (&ge;88 °C &times; 3s) freezes slice; graceful shutdown only if &ge;90 °C persists 20s while frozen; emergency &ge;95 °C &times; 3s.</div>
+      </article>
+
+      <article class="tile clickable" data-status="phase2" data-search="target 05 isp cgnat ipv6 tailscale d9 d18 resolved" tabindex="0">
+        <div class="micro">Target 05 · Network <span class="pill amber">VERIFIED + P0.5 TEST</span></div>
+        <h3>Residential ISP, Tailscale &amp; Global IPv6</h3>
+        <p><strong>Verified:</strong> residential fiber ISP gives public IPv4 (no CGNAT) and global IPv6. Tailscale replaces premature Caddy mTLS for v1. High-priority <strong>cellular IPv6 test</strong> runs in Phase 0.5 (<code>D18</code>).</p>
+        <div class="click-hint">Click for details</div>
+        <div class="detail">Domain + DNS-01 wildcard cert + narrow NPM 443 exposure deferred to <a href="#backlog">Backlog B4</a>. Zero dependency on upstream LAN router (<code>D10</code>).</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 06 nexus polyglot rust playwright deferred resolved" tabindex="0">
+        <div class="micro">Target 06 · Supply Chain <span class="pill green">RESOLVED (DEFER NEXUS)</span></div>
+        <h3>Nexus CE Caps &amp; Polyglot Gaps</h3>
+        <p><strong>Resolved:</strong> Nexus CE (40k components, 100k req/day, no quarantine) is <strong>deferred out of v1</strong>. Use GitLab registries, hash-verified lockfiles, Renovate, OSV-Scanner, and digest-pinned Playwright images.</p>
+        <div class="click-hint">Click for details</div>
+        <div class="detail">C++ Conan/vcpkg deferred until a C++ repo exists (<code>EC-032</code>).</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 07 scope creep ec-032 lean v1 resolved" tabindex="0">
+        <div class="micro">Target 07 · Complexity <span class="pill green">RESOLVED (EC-032 CUT)</span></div>
+        <h3>Phase 0–4 Moving-Parts Overload</h3>
+        <p><strong>Resolved:</strong> 10+ premature components cut from v1. MVP spine is strictly <code>forge</code> + <code>cage</code> + <code>runner</code> + external <code>home-ci</code> + thermal/quota governors + <code>ntfy.sh</code> alerts.</p>
+        <div class="click-hint">Click for details</div>
+        <div class="detail">Old Phase 0–4 roadmap marked <code>SUPERSEDED</code> and replaced by the concrete <a href="#roadmap">Phase 0–1 Execution Checklist</a>.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 08 bot credentials git bundle broker resolved" tabindex="0">
+        <div class="micro">Target 08 · Secrets <span class="pill green">RESOLVED (BROKER)</span></div>
+        <h3>Bot Tokens &amp; SSH Keys Inside Cages</h3>
+        <p><strong>Resolved:</strong> Zero GitLab credentials or signing keys enter the <code>cage</code> VM. The <code>forge</code> broker exchanges git bundles via <code>inbox/</code> and <code>outbox/</code>, runs Gitleaks + path checks, and pushes via project access token.</p>
+        <div class="click-hint">Click for details</div>
+        <div class="detail">Validated directly by Red-Team checks RT-1 and RT-4 in <a href="#roadmap">Phase 1.9</a>.</div>
+      </article>
+
+      <article class="tile clickable" data-status="adopt" data-search="target 09 usb pool snapraid v2 media-server companion resolved" tabindex="0">
+        <div class="micro">Target 09 · Data &amp; Product <span class="pill green">RESOLVED (D22 + NO FORK)</span></div>
+        <h3>USB Pool Disconnects &amp; Client Fork Drift</h3>
+        <p><strong>Resolved:</strong> <code>snapraid-sync.sh</code> v2 (<code>D22</code>) aborts on missing/empty mounts or &gt;100 deletions. Upstream self-hosted media server clients stay unmodified; future Jam/Discovery are companion services over media API.</p>
+        <div class="click-hint">Click for details</div>
+        <div class="detail">USB hub topology audit (<code>lsusb -t</code>) tracked in <a href="#backlog">Backlog B16</a>; off-device on-site pull/append-only backups tracked in <a href="#backlog">Backlog B8</a> (<code>D8′</code>).</div>
+      </article>
+    </div>
+
+    <!-- Part C Open Questions -->
+    <div class="band" style="margin-top:16px">
+      <div class="band-title">Resolved baseline review Clarifications &amp; Remaining Open Questions</div>
+      <div class="grid g2">
+        <div class="tile" data-status="adopt">
+          <div class="micro">Resolved Decisions <span class="pill green">OWNER ANSWERED DEC 3</span></div>
+          <h3>Resolved Clarifications</h3>
+          <ol>
+            <li><strong>Unified Desktop + Phone E2EE Hub (<code>D20</code>):</strong> Signal (2nd phone #) &amp; SimpleX (no independent iOS sync) set aside; target drafted as <strong>Matrix (Tuwunel + Element X/Desktop)</strong> with isolated <code>Personal</code> notes Space (zero AI bot) + <code>Factory</code> Space (<code>ADR-0024</code>), using <code>ntfy.sh</code> interim in Phase 1.</li>
+            <li><strong>Desktop Cockpit UI &amp; Hermes multi-device:</strong> Both evaluated &amp; deferred to Phase 2+ (<code>EC-032</code>); Hermes walled with zero shell/file tools if adopted.</li>
+            <li><strong><code>thermal_watchdog.sh</code> &amp; <code>snapraid-sync.sh</code> v2:</strong> Both Claude scripts mandatory in Phase 0.5; legacy <code>thermal_watchdog.sh</code> retired completely after burn-in.</li>
+            <li><strong>Pilot split, <code>docs/adr/</code> &amp; canonical plan path:</strong> Pilot App (<code>pilot-app-frontend</code> + <code>pilot-app-backend</code>) P0/1 calibration + Patchgate Pilot #1 confirmed; <code>~/repos/software-factory/docs/adr/</code> confirmed; <code>~/repos/software-factory/software_factory_blueprint.html</code> is the canonical main version.</li>
+          </ol>
+        </div>
+        <div class="tile" data-status="optional">
+          <div class="micro">Remaining Open Items <span class="pill violet">NO BLOCKER FOR PHASE 0</span></div>
+          <h3>Still Open (Answer Anytime)</h3>
+          <ol>
+            <li><strong>ADR approval &amp; optional consolidation:</strong> Review &amp; approve <code>PROPOSED</code> <code>ADR-0001</code>..<code>ADR-0024</code> when ready, and choose whether to keep <code>ADR-0001</code> (<code>D1</code>), <code>ADR-0011</code> (<code>D13</code>), and <code>ADR-0012</code> (<code>D14</code>) separate or merge on approval.</li>
+            <li><strong>Phase 0.1 <code>agy</code> probes:</strong> Capture real <code>agy usage --json</code> shape, <code>--model</code>/<code>--effort</code> slugs, Ollama <code>customEndpoints</code> tool calling, telemetry key, OAuth scopes, and headless token path in <code>docs/research/agy-capabilities.md</code>.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Personal SDLC Software Factory Master Plan v3.2 (supersedes v3.1) · Self-contained HTML · Zero external scripts</span>
+    <span>Read-only reference to <code>/home/operator/repos/external-reference-iac</code>. Zero files modified in external reference repo.</span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  const tiles = [...document.querySelectorAll('.tile.clickable')];
+  function toggle(el){
+    el.classList.toggle('expanded');
+    el.setAttribute('aria-expanded', String(el.classList.contains('expanded')));
+  }
+  tiles.forEach(t => {
+    t.setAttribute('role', 'button');
+    t.setAttribute('aria-expanded', 'false');
+    t.addEventListener('click', () => toggle(t));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'host-vaultr' || e.key === ' ') {
+        e.preventDefault();
+        toggle(t);
+      }
+    });
+  });
+
+  const expand = document.querySelector('#expandAll');
+  expand.addEventListener('click', () => {
+    const open = tiles.some(t => !t.classList.contains('expanded'));
+    tiles.forEach(t => {
+      t.classList.toggle('expanded', open);
+      t.setAttribute('aria-expanded', String(open));
+    });
+    expand.textContent = open ? 'Collapse details' : 'Expand details';
+  });
+
+  const supDetails = [...document.querySelectorAll('details.superseded-lineage')];
+  const toggleSup = document.querySelector('#toggleSuperseded');
+  toggleSup.addEventListener('click', () => {
+    const anyClosed = supDetails.some(d => !d.open);
+    supDetails.forEach(d => { d.open = anyClosed; });
+    toggleSup.textContent = anyClosed ? 'Collapse superseded' : 'Expand superseded';
+  });
+
+  const search = document.querySelector('#search');
+  search.addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    tiles.forEach(t => {
+      const hay = (t.textContent + ' ' + (t.dataset.search || '')).toLowerCase();
+      t.classList.toggle('hidden', !!q && !hay.includes(q));
+    });
+    document.querySelectorAll('.adr-card, .checklist-card').forEach(card => {
+      card.classList.toggle('hidden', !!q && !card.textContent.toLowerCase().includes(q));
+    });
+    document.querySelectorAll('#backlog tbody tr').forEach(row => {
+      row.classList.toggle('hidden', !!q && !row.textContent.toLowerCase().includes(q));
+    });
+  });
+
+  document.querySelectorAll('.chk-list input[type="checkbox"]').forEach(cb => {
+    const sync = () => cb.closest('li').classList.toggle('done-item', cb.checked);
+    sync();
+    cb.addEventListener('change', sync);
+  });
+
+  const adrLabels = {
+    adr1: 'ADR-01 Server Host & VMs',
+    adr2: 'ADR-02 Ops & Mobile Notifier',
+    adr3: 'ADR-03 Home Repo & Cage',
+    adr4: 'ADR-04 Dual-GPU Policy',
+    adr5: 'ADR-05 Bot ID & Broker',
+    adr6: 'ADR-06 MR Size & Merge Gate',
+    adr7: 'ADR-07 License Tiers'
+  };
+
+  function renderSummary(){
+    const grid = document.querySelector('#summaryGrid');
+    grid.innerHTML = '';
+    document.querySelectorAll('.adr-card').forEach(card => {
+      const key = card.dataset.adr;
+      const sel = card.querySelector('.adr-opt.selected');
+      const div = document.createElement('div');
+      div.className = 'summary-item';
+      div.innerHTML = '<b>' + adrLabels[key] + '</b>' + (sel ? sel.dataset.value : 'Unselected');
+      grid.appendChild(div);
+    });
+  }
+
+  document.querySelectorAll('.adr-card').forEach(card => {
+    const opts = [...card.querySelectorAll('.adr-opt')];
+    opts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        opts.forEach(o => o.classList.remove('selected'));
+        btn.classList.add('selected');
+        renderSummary();
+      });
+    });
+  });
+  renderSummary();
+
+  const nav = [...document.querySelectorAll('.navbtn')];
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        nav.forEach(n => n.classList.toggle('active', n.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, {rootMargin: '-20% 0px -70% 0px'});
+  document.querySelectorAll('section[id]').forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>

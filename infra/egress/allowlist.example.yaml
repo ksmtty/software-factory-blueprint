@@ -1,0 +1,60 @@
+# Single Egress Policy Allowlist (ADR-0012 / ADR-0003)
+# Rendered into host nftables + allowlist proxy on primary-host.
+# Cages and runners have NO direct household LAN access and NO unrestricted internet access.
+
+version: 1
+default_policy: deny
+
+network:
+  bridge: virbr-factory
+  subnet: 192.0.2.0/24
+  gateway: 192.0.2.1
+  forge_ip: 192.0.2.10
+  cage_ip: 192.0.2.20
+  runner_ip: 192.0.2.30
+  cage_mac: "00:00:00:00:00:00"  # Replace with cage VM MAC in production
+  proxy_port: 3128
+  runner_proxy_port: 3129
+  ollama_port: 11434
+
+deny_cidrs:
+  - "192.168.0.0/16"
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "169.254.0.0/16"
+  - "2001:db8:ffff::/48"  # Replace with ULA + link-local IPv6 ranges in production
+
+# Emitted strictly from host/broker, never from inside cage (prevents exfil via external topics).
+host_notifications:
+  - "ntfy.sh"
+
+cage_egress:
+  # Cloud AI endpoints (active ONLY when repo data_class allows cloud; excluded from cage-local lists)
+  ai_providers:
+    - "generativelanguage.googleapis.com"
+    - "antigravity.google"
+
+  # Language package registries (active ONLY on cloud_ok / cloud-approved jobs; local_only cages get zero runtime registry egress)
+  package_registries:
+    - "pypi.org"
+    - "files.pythonhosted.org"
+    - "registry.npmjs.org"
+    - "crates.io"
+    - "static.crates.io"
+
+runner_egress:
+  internal_forge:
+    - "forge.factory.internal"
+  os_packages:
+    - "deb.debian.org"
+    - "security.debian.org"
+    - "packages.gitlab.com"
+    - "storage.googleapis.com"  # packages.gitlab.com .deb redirect target
+  container_registries:
+    - "ghcr.io"
+    - "pkg-containers.githubusercontent.com"
+    - "registry-1.docker.io"
+    - "auth.docker.io"
+    - "production.cloudflare.docker.com"
+    - "production.cloudfront.docker.com"
+    - "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com"
